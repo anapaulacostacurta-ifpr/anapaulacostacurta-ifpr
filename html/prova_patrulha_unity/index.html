@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Patrulha no Unity 2D</title><link rel="stylesheet" href="style.css?v=7">
+<title>Patrulha no Unity 2D</title><link rel="stylesheet" href="style.css?v=8">
 <header><span>PROTOTIPAÇÃO DE JOGOS</span><button id="logout" hidden>Sair</button></header>
 <main>
 <section class="intro"><p>C# / UNITY 2D</p><h1>Patrulha com pausa</h1><p>Configure a cena, complete a espera de 2 segundos e entregue o vídeo e os cinco scripts pelo Google Drive.</p><p id="account"></p></section>
@@ -68,5 +68,13 @@
 <button id="submit">Enviar atividade</button>
 </div></form></section>
 <section id="receipt" hidden><h2>Atividade entregue</h2><p>Sua entrega foi registrada para avaliação da professora.</p><div id="student-review"></div><div id="student-results"></div></section>
-<section id="teacher" hidden><h2>Entregas da turma</h2><div id="deliveries"></div></section>
-</main><script type="module" src="app.js?v=15"></script></html>
+<div id="teacher" hidden>
+<section aria-label="Conceitos da turma">
+<details id="concept-summary">
+<summary><strong>Conceitos finais e pendências</strong></summary>
+<div id="concept-summary-content"></div>
+</details>
+</section>
+<section><h2>Entregas da turma</h2><div id="deliveries"></div></section>
+</div>
+</main><script type="module" src="app.js?v=16"></script></html>

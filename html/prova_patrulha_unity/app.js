@@ -407,6 +407,43 @@ function reviewForm(questions, review, save) {
   return form;
 }
 
+function renderConceptSummary(snapshot, reviews) {
+  const content = el("concept-summary-content");
+  const students = snapshot.docs.map(record => ({
+    email: record.data().email,
+    concept: reviews.get(record.id)?.concept?.trim() || ""
+  })).sort((a, b) => a.email.localeCompare(b.email, "pt-BR"));
+  if (!students.length) {
+    content.replaceChildren(textElement("p", "Nenhuma entrega registrada."));
+    return;
+  }
+
+  const pending = students.filter(student => !student.concept).length;
+  const counts = textElement("p", (students.length - pending) + " com conceito final · " +
+    pending + " pendente(s) de devolutiva");
+  counts.setAttribute("aria-live", "polite");
+  const table = document.createElement("table");
+  const header = table.createTHead().insertRow();
+  for (const title of ["E-mail do aluno", "Conceito Final"]) {
+    const cell = textElement("th", title);
+    cell.scope = "col";
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const { email, concept } of students) {
+    const row = body.insertRow();
+    const student = textElement("th", email);
+    student.scope = "row";
+    const result = textElement("td", concept || "Pendente de devolutiva");
+    result.className = concept ? "concept-released" : "concept-pending";
+    row.append(student, result);
+  }
+  const wrapper = document.createElement("div");
+  wrapper.className = "rubric-table";
+  wrapper.append(table);
+  content.replaceChildren(counts, wrapper);
+}
+
 function renderDeliveries(snapshot, reviews, saveReview) {
   const list = el("deliveries");
   list.replaceChildren();
@@ -492,6 +529,8 @@ async function start() {
     showStep(0);
     showScript(0);
     el("deliveries").replaceChildren();
+    el("concept-summary-content").replaceChildren();
+    el("concept-summary").open = false;
     for (const id of ["student", "teacher", "receipt"]) el(id).hidden = true;
     el("logout").hidden = !user;
     el("login").hidden = !!user;
@@ -506,8 +545,14 @@ async function start() {
           dbSdk.orderBy("createdAt", "desc")));
         const reviews = await dbSdk.getDocs(dbSdk.collection(db, "correcoes"));
         if (current !== generation) return;
-        renderDeliveries(submissions, new Map(reviews.docs.map(doc => [doc.id, doc.data()])),
-          (uid, review) => dbSdk.setDoc(reviewDoc(uid), { ...review, updatedAt: dbSdk.serverTimestamp() }));
+        const reviewsByStudent = new Map(reviews.docs.map(doc => [doc.id, doc.data()]));
+        renderConceptSummary(submissions, reviewsByStudent);
+        renderDeliveries(submissions, reviewsByStudent, async (uid, review) => {
+          await dbSdk.setDoc(reviewDoc(uid), { ...review, updatedAt: dbSdk.serverTimestamp() });
+          if (current !== generation) return;
+          reviewsByStudent.set(uid, review);
+          renderConceptSummary(submissions, reviewsByStudent);
+        });
         el("teacher").hidden = false;
       } else {
         const submission = await dbSdk.getDoc(dbSdk.doc(db, "entregas", user.uid));

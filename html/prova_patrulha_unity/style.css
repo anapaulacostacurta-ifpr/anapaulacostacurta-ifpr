@@ -17,3 +17,7 @@
 .review-question{padding:.65rem 0;border-bottom:1px solid #d0dddd}
 .final-concept{display:flex;align-items:center;gap:1rem;padding:.85rem 1rem;background:#e0edeb;border-left:5px solid var(--accent);border-radius:8px;color:#16333b;font-weight:700}
 .final-concept strong{font-size:2.15rem;line-height:1}
+#concept-summary{border-bottom:0;padding:0}
+#concept-summary-content tbody th{overflow-wrap:anywhere;font-weight:500}
+#concept-summary .concept-released{color:#14532d;font-weight:700}
+#concept-summary .concept-pending{color:#754b09;background:#fff4d8}
