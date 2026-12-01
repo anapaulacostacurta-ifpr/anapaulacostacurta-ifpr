@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patrulha no Unity 2D</title><link rel="stylesheet" href="style.css">
+<header><span>PROTOTIPAÇÃO DE JOGOS</span><button id="logout" hidden>Sair</button></header>
+<main>
+<section class="intro"><p>C# / UNITY 2D</p><h1>Patrulha com pausa</h1><p>Configure a cena, complete a espera de 2 segundos e envie seu script para avaliação.</p><p id="account"></p></section>
+<section id="login"><h2>Acesse a atividade</h2><p>Entre com a conta Google usada na disciplina.</p><button id="google" disabled>Entrar com Google</button></section>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="student" hidden>
+<nav aria-label="Etapas"><button type="button" data-step="0">Cena e prefabs</button><button type="button" data-step="1">Patrulha</button><button type="button" data-step="2">Teste e entrega</button></nav>
+<form id="form" novalidate>
+<div class="panel" data-panel>
+<h2>Configure a cena e os prefabs</h2>
+<p>Em <code>Cena2_Jogo</code>, posicione Moeda, Pocao e Inimigo dentro da câmera. Reserve espaço para o inimigo andar entre A e B.</p>
+<p>Nos prefabs, substitua o Box Collider 2D pelo colisor que acompanha o sprite. Confira as tags e marque Is Trigger. Mantenha o Rigidbody2D existente.</p>
+<label for="colliders">Quais colisores você usou na moeda, na poção e no inimigo?</label><textarea id="colliders" required maxlength="800" rows="3"></textarea>
+<button type="button" data-step="1">Continuar</button>
+</div>
+<div class="panel" data-panel hidden>
+<h2>Complete a pausa no Inimigo.cs</h2>
+<p>Baixe o modelo, use-o como script do inimigo no Unity e complete os comentários marcados como <strong>LACUNA</strong>. Use <code>tempoDecorrido</code>, <code>tempoTerminou</code>, <code>Time.deltaTime</code> e <code>2f</code>.</p>
+<a class="button" href="Inimigo.cs" download>Baixar Inimigo.cs</a>
+<p>O inimigo deve ir a A, esperar, seguir até B, esperar e repetir. Na cena, mantenha A e B visíveis na câmera.</p>
+<label for="reset">O que você faz com o contador quando o inimigo chega a um ponto?</label><textarea id="reset" required maxlength="800" rows="3"></textarea>
+<label for="resume">Qual condição permite que o inimigo volte a se mover?</label><textarea id="resume" required maxlength="800" rows="3"></textarea>
+<button type="button" data-step="2">Continuar</button>
+</div>
+<div class="panel" data-panel hidden>
+<h2>Teste e envie</h2>
+<p>No Inspector do Jogador, configure 4 vidas. Inicie pela Cena 1, informe um nome de teste e avance para Cena2_Jogo.</p>
+<fieldset><legend>Marque o que você verificou</legend>
+<label><input type="checkbox" value="nome"> O nome apareceu na interface.</label>
+<label><input type="checkbox" value="painel"> O painel iniciou com 0 pontos, 4 vidas e 2 poções.</label>
+<label><input type="checkbox" value="moeda"> A moeda desapareceu e a pontuação passou para 1.</label>
+<label><input type="checkbox" value="pocao"> A quantidade de poções passou para 3.</label>
+<label><input type="checkbox" value="dano"> O toque no inimigo descontou uma vida e registrou a mensagem no Console.</label>
+<label><input type="checkbox" value="patrulha"> O inimigo parou por cerca de 2 segundos nos dois pontos.</label>
+</fieldset>
+<label for="file">Arquivo final Inimigo.cs</label><input id="file" type="file" accept=".cs" required><p>Selecione o arquivo salvo no Unity. Limite de 32 KB.</p>
+<button id="submit">Enviar atividade</button>
+</div></form></section>
+<section id="receipt" hidden><h2>Atividade entregue</h2><p>Sua entrega foi registrada para avaliação da professora.</p></section>
+<section id="teacher" hidden><h2>Entregas da turma</h2><div id="deliveries"></div></section>
+</main><script type="module" src="app.js"></script></html>
