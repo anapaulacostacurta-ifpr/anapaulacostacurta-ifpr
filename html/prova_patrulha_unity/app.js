@@ -163,31 +163,58 @@ function deliveryQuestions(data) {
   return questions;
 }
 
+const conceptCriteria = [
+  ["A", "95% a 100%", "Entregou todos os arquivos solicitados e o código funciona. Se houve erro em questão objetiva, ele é irrelevante no conjunto da atividade."],
+  ["B", "70% a menos de 95%", "Entregou todos os arquivos solicitados e o código funciona ao menos parcialmente."],
+  ["C", "50% a menos de 70%", "Entregou todos os arquivos solicitados e o código funciona ao menos parcialmente."],
+  ["D", "Menos de 50%", "Insuficiente. A entrega dos arquivos está incorreta ou incompleta e o estudante errou mais de 50% das questões objetivas."]
+];
+
+function renderRubric() {
+  const wrapper = document.createElement("div");
+  wrapper.append(textElement("h3", "Rubrica de correção"));
+  const table = document.createElement("table");
+  const header = document.createElement("tr");
+  for (const title of ["Conceito", "Acertos nas questões objetivas", "Critério da entrega"]) {
+    const cell = textElement("th", title);
+    cell.scope = "col";
+    header.append(cell);
+  }
+  const head = table.createTHead();
+  head.append(header);
+  const body = table.createTBody();
+  for (const [concept, range, description] of conceptCriteria) {
+    const row = body.insertRow();
+    const label = textElement("th", concept);
+    label.scope = "row";
+    row.append(label, textElement("td", range), textElement("td", description));
+  }
+  const scroll = document.createElement("div");
+  scroll.className = "rubric-table";
+  scroll.append(table);
+  wrapper.append(scroll, textElement("p", "A professora confere a entrega, os scripts e o vídeo antes de lançar o Conceito Final. Casos que não se encaixam integralmente na rubrica são analisados individualmente."));
+  return wrapper;
+}
+
+function objectiveScore(questions) {
+  const objective = questions.filter(question => question.expected);
+  if (!objective.length) return "";
+  const correct = objective.filter(question => question.selected === question.expected).length;
+  const percent = (100 * correct / objective.length).toLocaleString("pt-BR", {
+    maximumFractionDigits: 1
+  });
+  return "Correção automática: " + correct + " de " + objective.length + " acertos (" + percent + "%).";
+}
+
 function renderStudentResults(data) {
   const results = el("student-results");
-  const rubric = document.createElement("div");
-  rubric.append(textElement("h3", "Rubrica de correção"));
-  const criteria = [
-    ["Configuração do Unity", "As respostas abertas identificam o colisor da moeda e o script da poção."],
-    ["Programação", "As alternativas correspondem às lacunas e os cinco scripts aplicam a lógica esperada."],
-    ["Demonstração e entrega", "A pasta compartilhada contém os cinco scripts e o vídeo de até 5 minutos mostra o cadastro, o nome na Cena 2 e a patrulha com pausa nos dois pontos."]
-  ];
-  const list = document.createElement("ul");
-  for (const [name, description] of criteria) {
-    list.append(textElement("li", name + " — " + description));
-  }
-  const levels = document.createElement("ul");
-  for (const description of [
-    "Atendido — há evidência de todos os itens do critério.",
-    "Parcialmente atendido — parte dos itens está demonstrada ou precisa de ajuste.",
-    "Ainda não demonstrado — a entrega não permite confirmar os itens do critério."
-  ]) levels.append(textElement("li", description));
-  rubric.append(list, textElement("h4", "Níveis usados em cada critério"), levels,
-    textElement("p", "A professora atribui o Conceito Final considerando as respostas, os scripts e o vídeo."));
-  results.replaceChildren(rubric, textElement("h3", "Resultado por questão"));
+  const questions = deliveryQuestions(data);
+  results.replaceChildren(renderRubric(), textElement("h3", "Resultado por questão"));
+  const score = objectiveScore(questions);
+  if (score) results.append(textElement("p", score));
   const review = el("student-review");
   review.replaceChildren();
-  for (const question of deliveryQuestions(data)) {
+  for (const question of questions) {
     const detail = document.createElement("details");
     const result = textElement("p", question.expected
       ? (question.selected === question.expected ? "Correta" : "Incorreta")
@@ -221,6 +248,8 @@ function showTeacherReview(review) {
 function reviewForm(questions, review, save) {
   const form = document.createElement("form");
   const controls = new Map();
+  const score = objectiveScore(questions);
+  if (score) form.append(textElement("p", score));
   for (const question of questions) {
     const label = textElement("label", question.label);
     const select = document.createElement("select");
@@ -230,11 +259,15 @@ function reviewForm(questions, review, save) {
       select.append(option);
     }
     if (review?.correct.includes(question.id)) select.value = "correct";
-    if (review?.incorrect.includes(question.id)) select.value = "incorrect";
+    else if (review?.incorrect.includes(question.id)) select.value = "incorrect";
+    else if (question.expected) select.value = question.selected === question.expected ? "correct" : "incorrect";
     label.append(select);
-    form.append(label, textElement(question.expected ? "pre" : "p",
+    form.append(label, textElement("p", "Resposta do aluno"), textElement(question.expected ? "pre" : "p",
       (question.selected ? question.selected + ". " : "") + question.response));
-    if (gabaritoEtapaUm[question.id]) {
+    if (question.expected) {
+      form.append(textElement("p", "Resposta esperada: alternativa " + question.expected),
+        textElement("pre", question.correction));
+    } else if (gabaritoEtapaUm[question.id]) {
       form.append(textElement("p", "Resposta esperada no roteiro atual: " + gabaritoEtapaUm[question.id]));
     }
     controls.set(question.id, select);
@@ -246,17 +279,35 @@ function reviewForm(questions, review, save) {
   comments.value = review?.comments ?? "";
   commentLabel.append(comments);
   const conceptLabel = textElement("label", "Conceito Final");
-  const concept = document.createElement("input");
-  concept.maxLength = 40;
-  concept.value = review?.concept ?? "";
+  const concept = document.createElement("select");
+  const pending = textElement("option", "Pendente");
+  pending.value = "";
+  concept.append(pending);
+  for (const [value] of conceptCriteria) {
+    const option = textElement("option", value);
+    option.value = value;
+    concept.append(option);
+  }
+  const previousConcept = review?.concept ?? "";
+  if (previousConcept && !conceptCriteria.some(([value]) => value === previousConcept)) {
+    const legacy = textElement("option", previousConcept + " (registro anterior)");
+    legacy.value = previousConcept;
+    legacy.disabled = true;
+    concept.append(legacy);
+  }
+  concept.value = previousConcept;
   conceptLabel.append(concept);
   const button = textElement("button", "Salvar correção e liberar devolutiva");
   const feedback = textElement("p", "");
   feedback.setAttribute("role", "status");
   form.prepend(commentLabel);
-  form.append(conceptLabel, button, feedback);
+  form.append(renderRubric(), conceptLabel, button, feedback);
   form.onsubmit = async event => {
     event.preventDefault();
+    if (concept.value && !conceptCriteria.some(([value]) => value === concept.value)) {
+      feedback.textContent = "Escolha A, B, C, D ou Pendente para salvar.";
+      return;
+    }
     button.disabled = true;
     feedback.textContent = "Salvando…";
     const ids = value => [...controls].filter(([, input]) => input.value === value).map(([id]) => id);

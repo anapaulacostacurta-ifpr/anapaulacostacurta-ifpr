@@ -7,3 +7,4 @@
 #script-panels pre mark{background:#fff0a8;color:#192d37;font-weight:700}
 
 .drive-input{display:block;width:100%;font:inherit;margin:.4rem 0 1rem;padding:.6rem;border:1px solid #75928f;border-radius:7px}
+.rubric-table{overflow-x:auto;margin:1rem 0}.rubric-table table{border-collapse:collapse;width:100%;font-size:.94rem}.rubric-table th,.rubric-table td{border:1px solid #a4b8b7;vertical-align:top;padding:.55rem;text-align:left}.rubric-table thead{background:#e0edeb}#deliveries select{display:block;margin:.35rem 0 .65rem;font:inherit;padding:.35rem}
