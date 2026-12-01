@@ -7,10 +7,11 @@
 <section id="login"><h2>Acesse a atividade</h2><p>Entre com a conta Google usada na disciplina.</p><button id="google" disabled>Entrar com Google</button></section>
 <p id="status" role="status" aria-live="polite"></p>
 <section id="student" hidden>
-<nav aria-label="Etapas"><button type="button" data-step="0">Cena e prefabs</button><button type="button" data-step="1">Patrulha</button><button type="button" data-step="2">Teste e entrega</button></nav>
+<nav aria-label="Etapas"><button type="button" data-step="0">1. Verificações no Unity</button><button type="button" data-step="1">2. Programação da pausa</button><button type="button" data-step="2">3. Entrega</button></nav>
 <form id="form" novalidate>
 <div class="panel" data-panel>
-<h2>Configure a cena e os prefabs</h2>
+<h2>Etapa 1 · Prepare e verifique o projeto no Unity</h2>
+<p>Faça um passo por vez. Se precisar de ajuda, diga à professora o número do passo. Se houver erro em vermelho, deixe o Console aberto.</p>
 <aside>
 <h3>Deixe o site e o Unity lado a lado</h3>
 <p>No Windows, clique na janela do navegador e pressione <kbd>Windows</kbd> + <kbd>←</kbd>. Selecione o Unity na outra metade da tela. Se ele não aparecer como opção, clique na janela do Unity e pressione <kbd>Windows</kbd> + <kbd>→</kbd>.</p>
@@ -22,33 +23,44 @@
 <li><strong>Importe o pacote.</strong> No projeto aberto, vá a <strong>Assets &gt; Import Package &gt; Custom Package…</strong>. Selecione o arquivo baixado, mantenha os itens selecionados e clique em <strong>Import</strong>.</li>
 <li><strong>Registre as duas cenas.</strong> Localize a cena de cadastro (Cena 1) e <code>Cena2_Jogo</code> em <code>Assets/Scenes</code>. Abra <strong>File &gt; Build Profiles &gt; Scene List</strong> e adicione as duas cenas. Deixe ambas marcadas, com a Cena 1 primeiro e <code>Cena2_Jogo</code> em seguida. Se houver uma <code>SampleScene</code> na lista, desmarque-a.</li>
 <li><strong>Confira os três prefabs.</strong> Abra <code>Moeda</code>, <code>Pocao</code> e <code>Inimigo</code> em <code>Assets/Prefabs</code>. Em cada um, substitua o <strong>Box Collider 2D</strong> por um colisor que acompanhe o formato do sprite. Ajuste o contorno, marque <strong>Is Trigger</strong>, confira se a tag corresponde ao objeto e mantenha o <strong>Rigidbody 2D</strong> existente. Salve cada prefab.</li>
-<li><strong>Organize os objetos na cena do jogo.</strong> Abra <code>Cena2_Jogo</code>. Na <strong>Hierarchy</strong>, confira se <code>Jogador</code> está presente. Se <code>Moeda</code>, <code>Pocao</code> ou <code>Inimigo</code> estiverem ausentes, arraste os respectivos prefabs da janela <strong>Project</strong> para a cena. Posicione os objetos dentro da área visível da câmera e reserve espaço para o inimigo andar entre A e B. Confira no <strong>Inspector</strong> se as instâncias têm as tags e os colisores corrigidos. No <code>Jogador</code>, confira se há <strong>Rigidbody 2D</strong>, um colisor 2D e o componente <strong>Jogador</strong> com a referência <code>uiText</code> preenchida. Salve a cena.</li>
+<li><strong>Confira os scripts no Inspector.</strong> Abra o prefab <code>Inimigo</code> em <code>Assets/Prefabs</code> e procure o componente <strong>Inimigo</strong>. Se estiver ausente, arraste <code>Inimigo.cs</code> da janela Project para o Inspector do prefab. Se houver <strong>Missing (Mono Script)</strong>, remova essa referência quebrada antes de anexar o script. Salve o prefab. Faça a mesma conferência com <code>Jogador.cs</code> no prefab <code>Jogador</code>, se houver, ou no objeto <code>Jogador</code> da cena.</li>
+<li><strong>Confira os objetos da Cena2_Jogo.</strong> Se faltar <code>Moeda</code>, <code>Pocao</code> ou <code>Inimigo</code>, arraste o prefab para a cena. Confira nas instâncias as tags, os colisores e o componente <strong>Inimigo</strong>. Posicione os objetos e os pontos A e B na área visível da câmera. No objeto <code>Jogador</code>, confira o colisor, o <strong>Rigidbody 2D</strong> e a referência <code>uiText</code> ao texto do painel. Configure <strong>4 vidas</strong> no Inspector e salve a cena.</li>
+<li><strong>Teste o projeto-base.</strong> Abra a Cena 1, pressione <strong>Play</strong>, digite um nome de teste e avance para <code>Cena2_Jogo</code>. Confira os itens abaixo e saia do modo Play antes de editar o script.</li>
 </ol>
-<label for="colliders">Quais colisores você usou na moeda, na poção e no inimigo?</label>
-<textarea id="colliders" required maxlength="800" rows="3"></textarea>
-<button type="button" data-step="1">Continuar</button>
-</div>
-<div class="panel" data-panel hidden>
-<h2>Complete a pausa no Inimigo.cs</h2>
-<p>Baixe o modelo, use-o como script do inimigo no Unity e complete os comentários marcados como <strong>LACUNA</strong>. Use <code>tempoDecorrido</code>, <code>tempoTerminou</code>, <code>Time.deltaTime</code> e <code>2f</code>.</p>
-<iframe class="code-preview" src="codigo-inimigo.html" title="Código-base do Inimigo.cs com lacunas comentadas" loading="lazy"></iframe>
-<a class="button" href="Inimigo.cs" download>Baixar Inimigo.cs</a>
-<p>O inimigo deve ir a A, esperar, seguir até B, esperar e repetir. Na cena, mantenha A e B visíveis na câmera.</p>
-<label for="answer-reset">O que você faz com o contador quando o inimigo chega a um ponto?</label><textarea id="answer-reset" required maxlength="800" rows="3"></textarea>
-<label for="resume">Qual condição permite que o inimigo volte a se mover?</label><textarea id="resume" required maxlength="800" rows="3"></textarea>
-<button type="button" data-step="2">Continuar</button>
-</div>
-<div class="panel" data-panel hidden>
-<h2>Teste e envie</h2>
-<p>No Inspector do Jogador, configure 4 vidas. Inicie pela Cena 1, informe um nome de teste e avance para Cena2_Jogo.</p>
-<fieldset><legend>Marque o que você verificou</legend>
+<fieldset><legend>Marque os resultados que conseguiu confirmar no projeto-base</legend>
 <label><input type="checkbox" value="nome"> O nome apareceu na interface.</label>
 <label><input type="checkbox" value="painel"> O painel iniciou com 0 pontos, 4 vidas e 2 poções.</label>
 <label><input type="checkbox" value="moeda"> A moeda desapareceu e a pontuação passou para 1.</label>
 <label><input type="checkbox" value="pocao"> A quantidade de poções passou para 3.</label>
 <label><input type="checkbox" value="dano"> O toque no inimigo descontou uma vida e registrou a mensagem no Console.</label>
+
+</fieldset>
+<label for="colliders">Quais colisores você usou na moeda, na poção e no inimigo?</label>
+<textarea id="colliders" required maxlength="800" rows="3"></textarea>
+<button type="button" data-step="1">Continuar</button>
+</div>
+<div class="panel" data-panel hidden>
+<h2>Etapa 2 · Complete a pausa no Inimigo.cs</h2>
+<p>Abra o <code>Inimigo.cs</code> que você conferiu na Etapa 1. Use o código abaixo como referência e complete uma lacuna por vez.</p>
+<ol class="setup-steps">
+<li><strong>Lacuna 1.</strong> Antes de <code>Start()</code>, declare <code>tempoDecorrido</code> como <code>float</code> e <code>tempoTerminou</code> como <code>bool</code>. O contador começa em zero e o inimigo começa andando.</li>
+<li><strong>Lacuna 2.</strong> No início de <code>Update()</code>, some <code>Time.deltaTime</code> enquanto a espera estiver em andamento. Ao atingir <code>2f</code>, libere o movimento. Use <code>return</code> dentro do bloco de espera.</li>
+<li><strong>Lacuna 3.</strong> Ao chegar ao destino e escolher o próximo ponto, zere o contador e inicie uma nova espera.</li>
+</ol>
+<iframe class="code-preview" src="codigo-inimigo.html" title="Código-base do Inimigo.cs com lacunas comentadas" loading="lazy"></iframe>
+<a class="button" href="Inimigo.cs" download>Baixar Inimigo.cs</a>
+<p>Salve o script. Confira o Console e execute <code>Cena2_Jogo</code> para validar o seu código.</p>
+<fieldset><legend>Teste da pausa</legend>
 <label><input type="checkbox" value="patrulha"> O inimigo parou por cerca de 2 segundos nos dois pontos.</label>
 </fieldset>
+<label for="answer-reset">O que você faz com o contador quando o inimigo chega a um ponto?</label><textarea id="answer-reset" required maxlength="800" rows="3"></textarea>
+<label for="resume">Qual condição permite que o inimigo volte a se mover?</label><textarea id="resume" required maxlength="800" rows="3"></textarea>
+<button type="button" data-step="2">Continuar</button>
+</div>
+<div class="panel" data-panel hidden>
+<h2>Etapa 3 · Envie o código</h2>
+<p>Selecione a versão editada de <code>Inimigo.cs</code>, clique em <strong>Enviar atividade</strong> e aguarde a confirmação <strong>Atividade entregue</strong>. Se o Unity impedir algum teste, deixe o item correspondente desmarcado e envie o código.</p>
+
 <label for="file">Arquivo final Inimigo.cs</label><input id="file" type="file" accept=".cs" required><p>Selecione o arquivo salvo no Unity. Limite de 32 KB.</p>
 <button id="submit">Enviar atividade</button>
 </div></form></section>
