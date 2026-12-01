@@ -124,7 +124,151 @@ function downloadCode(code) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
-function renderDeliveries(snapshot) {
+const gabarito = {
+  jogador1: "B", jogadorItem1: "C", jogadorItem2: "D",
+  inimigo1: "D", inimigo2: "B", inimigo3: "C", inimigo4: "E",
+  item1: "D", moeda1: "C", pocao1: "E"
+};
+const gabaritoInimigoAnterior = { inimigo1: "D", inimigo2: "A", inimigo3: "E" };
+
+function deliveryQuestions(data) {
+  const questions = [];
+  const labels = {
+    colliders: "Etapa 1 · Colisor", scripts: "Etapa 1 · Script do prefab",
+    reset: "Etapa 1 · Reinício do contador", resume: "Etapa 1 · Retomada do movimento"
+  };
+  for (const [id, label] of Object.entries(labels)) {
+    if (data.answers[id]) questions.push({ id, label, response: data.answers[id] });
+  }
+  if (!data.choices) return questions;
+  for (const grupo of grupos) {
+    const previousEnemy = grupo.arquivo === "Inimigo.cs" && !data.choices.inimigo4;
+    const entries = previousEnemy ? questoesInimigoAnteriores : grupo.questoes;
+    entries.forEach(([id, prompt, options], number) => {
+      const oldPlayer = id === "jogadorItem1" && !data.choices[id];
+      const key = oldPlayer ? "jogador1" : id;
+      const selected = data.choices[key];
+      if (!selected) return;
+      const alternatives = oldPlayer ? ["vidas++;", "vidas--;", "pontos--;", "pocao--;", "vidas = 0;"] : options;
+      const expected = (previousEnemy ? gabaritoInimigoAnterior : gabarito)[key];
+      const label = oldPlayer ? "Jogador.cs · Questão anterior sobre perda de vida" : grupo.arquivo +
+        " · Lacuna " + (number + 1) + " — " + prompt;
+      questions.push({ id: key, label, selected, expected,
+        response: alternatives["ABCDE".indexOf(selected)],
+        correction: alternatives["ABCDE".indexOf(expected)] });
+    });
+  }
+  return questions;
+}
+
+function renderStudentResults(data) {
+  const results = el("student-results");
+  const rubric = document.createElement("div");
+  rubric.append(textElement("h3", "Rubrica de correção"));
+  const criteria = [
+    ["Configuração do Unity", "As respostas abertas identificam o colisor da moeda e o script da poção."],
+    ["Programação", "As alternativas correspondem às lacunas e os cinco scripts aplicam a lógica esperada."],
+    ["Demonstração e entrega", "A pasta compartilhada contém os cinco scripts e o vídeo de até 5 minutos mostra o cadastro, o nome na Cena 2 e a patrulha com pausa nos dois pontos."]
+  ];
+  const list = document.createElement("ul");
+  for (const [name, description] of criteria) {
+    list.append(textElement("li", name + " — " + description));
+  }
+  const levels = document.createElement("ul");
+  for (const description of [
+    "Atendido — há evidência de todos os itens do critério.",
+    "Parcialmente atendido — parte dos itens está demonstrada ou precisa de ajuste.",
+    "Ainda não demonstrado — a entrega não permite confirmar os itens do critério."
+  ]) levels.append(textElement("li", description));
+  rubric.append(list, textElement("h4", "Níveis usados em cada critério"), levels,
+    textElement("p", "A professora atribui o Conceito Final considerando as respostas, os scripts e o vídeo."));
+  results.replaceChildren(rubric, textElement("h3", "Resultado por questão"));
+  const review = el("student-review");
+  review.replaceChildren();
+  for (const question of deliveryQuestions(data)) {
+    const detail = document.createElement("details");
+    const result = textElement("p", question.expected
+      ? (question.selected === question.expected ? "Correta" : "Incorreta")
+      : "Aguardando correção da professora");
+    result.dataset.result = question.id;
+    detail.append(textElement("summary", question.label), result);
+    if (question.expected) {
+      detail.append(textElement("p", "Sua alternativa: " + question.selected),
+        textElement("pre", question.response),
+        textElement("p", "Alternativa correta: " + question.expected),
+        textElement("pre", question.correction));
+    } else {
+      detail.append(textElement("p", "Sua resposta: " + question.response));
+    }
+    results.append(detail);
+  }
+}
+
+function showTeacherReview(review) {
+  for (const node of el("student-results").querySelectorAll("[data-result]")) {
+    const id = node.dataset.result;
+    if (review?.correct.includes(id)) node.textContent = "Correta · conferida pela professora";
+    if (review?.incorrect.includes(id)) node.textContent = "Incorreta · conferida pela professora";
+  }
+  const panel = el("student-review");
+  panel.replaceChildren(textElement("h3", "Devolutiva da professora"));
+  panel.append(textElement("p", review?.concept ? "Conceito Final: " + review.concept : "Conceito Final pendente"));
+  if (review?.comments) panel.append(textElement("p", review.comments));
+}
+
+function reviewForm(questions, review, save) {
+  const form = document.createElement("form");
+  const controls = new Map();
+  for (const question of questions) {
+    const label = textElement("label", question.label);
+    const select = document.createElement("select");
+    for (const [value, title] of [["", "Pendente"], ["correct", "Correta"], ["incorrect", "Incorreta"]]) {
+      const option = textElement("option", title);
+      option.value = value;
+      select.append(option);
+    }
+    if (review?.correct.includes(question.id)) select.value = "correct";
+    if (review?.incorrect.includes(question.id)) select.value = "incorrect";
+    label.append(select);
+    form.append(label, textElement(question.expected ? "pre" : "p",
+      (question.selected ? question.selected + ". " : "") + question.response));
+    controls.set(question.id, select);
+  }
+  const commentLabel = textElement("label", "Comentários sobre o vídeo e os scripts");
+  const comments = document.createElement("textarea");
+  comments.rows = 4;
+  comments.maxLength = 3000;
+  comments.value = review?.comments ?? "";
+  commentLabel.append(comments);
+  const conceptLabel = textElement("label", "Conceito Final");
+  const concept = document.createElement("input");
+  concept.maxLength = 40;
+  concept.value = review?.concept ?? "";
+  conceptLabel.append(concept);
+  const button = textElement("button", "Salvar correção");
+  const feedback = textElement("p", "");
+  feedback.setAttribute("role", "status");
+  form.prepend(commentLabel);
+  form.append(conceptLabel, button, feedback);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    button.disabled = true;
+    feedback.textContent = "Salvando…";
+    const ids = value => [...controls].filter(([, input]) => input.value === value).map(([id]) => id);
+    try {
+      await save({ correct: ids("correct"), incorrect: ids("incorrect"),
+        comments: comments.value.trim(), concept: concept.value.trim() });
+      feedback.textContent = "Correção salva e disponível para o estudante.";
+    } catch {
+      feedback.textContent = "Não foi possível salvar a correção. Tente novamente.";
+    } finally {
+      button.disabled = false;
+    }
+  };
+  return form;
+}
+
+function renderDeliveries(snapshot, reviews, saveReview) {
   const list = el("deliveries");
   list.replaceChildren();
   if (snapshot.empty) list.append(textElement("p", "Nenhuma entrega registrada."));
@@ -133,31 +277,6 @@ function renderDeliveries(snapshot) {
     const details = document.createElement("details");
     details.append(textElement("summary", data.email + " · " +
       (data.createdAt?.toDate().toLocaleString("pt-BR") ?? "")));
-    const labels = ["Colisores", "Scripts dos prefabs", "Reinício do contador", "Retomada do movimento"];
-    ["colliders", "scripts", "reset", "resume"].forEach((key, index) => {
-      if (data.answers[key]) details.append(textElement("h3", labels[index]), textElement("p", data.answers[key]));
-    });
-    if (data.choices) {
-      for (const grupo of grupos) {
-        details.append(textElement("h3", grupo.arquivo));
-        const questoes = grupo.arquivo === "Inimigo.cs" && !data.choices.inimigo4
-        ? questoesInimigoAnteriores : grupo.questoes;
-      questoes.forEach(([id, , opcoes], index) => {
-          const previous = id === "jogadorItem1" && !data.choices[id];
-          const letter = previous ? data.choices.jogador1 : data.choices[id];
-          if (!letter) return;
-          if (previous) {
-            const oldOptions = ["vidas++;", "vidas--;", "pontos--;", "pocao--;", "vidas = 0;"];
-            details.append(textElement("p", "Questão anterior sobre perda de vida · " + letter),
-              textElement("pre", oldOptions["ABCDE".indexOf(letter)] ?? ""));
-            return;
-          }
-          const code = opcoes["ABCDE".indexOf(letter)] ?? "";
-          details.append(textElement("p", "Lacuna " + (index + 1) + " · " + letter),
-            textElement("pre", code));
-        });
-      }
-    }
     const checked = data.tests.map(key => testLabels[key]).filter(Boolean);
     if (checked.length) {
       details.append(textElement("h3", "Testes marcados"), textElement("p", checked.join(" ")));
@@ -173,6 +292,8 @@ function renderDeliveries(snapshot) {
       button.onclick = () => downloadCode(data.code);
       details.append(button, textElement("pre", data.code));
     }
+    details.append(reviewForm(deliveryQuestions(data), reviews.get(record.id),
+      review => saveReview(record.id, review)));
     list.append(details);
   }
 }
@@ -192,6 +313,17 @@ async function start() {
   const db = dbSdk.getFirestore(app);
   await authSdk.setPersistence(auth, authSdk.browserSessionPersistence);
   let generation = 0;
+  let unsubscribeReview;
+  const reviewDoc = uid => dbSdk.doc(db, "correcoes", uid);
+  function openReceipt(user, data) {
+    renderStudentResults(data);
+    showTeacherReview(null);
+    el("receipt").hidden = false;
+    unsubscribeReview?.();
+    unsubscribeReview = dbSdk.onSnapshot(reviewDoc(user.uid),
+      snapshot => showTeacherReview(snapshot.data()),
+      () => { el("student-review").textContent = "Devolutiva indisponível. Tente recarregar a página."; });
+  }
   let readyUser = null;
   let busy = false;
   el("google").disabled = false;
@@ -214,6 +346,8 @@ async function start() {
 
   authSdk.onAuthStateChanged(auth, async user => {
     const current = ++generation;
+    unsubscribeReview?.();
+    unsubscribeReview = undefined;
     readyUser = null;
     el("form").reset();
     showStep(0);
@@ -231,13 +365,16 @@ async function start() {
       if (role.exists()) {
         const submissions = await dbSdk.getDocs(dbSdk.query(dbSdk.collection(db, "entregas"),
           dbSdk.orderBy("createdAt", "desc")));
+        const reviews = await dbSdk.getDocs(dbSdk.collection(db, "correcoes"));
         if (current !== generation) return;
-        renderDeliveries(submissions);
+        renderDeliveries(submissions, new Map(reviews.docs.map(doc => [doc.id, doc.data()])),
+          (uid, review) => dbSdk.setDoc(reviewDoc(uid), { ...review, updatedAt: dbSdk.serverTimestamp() }));
         el("teacher").hidden = false;
       } else {
         const submission = await dbSdk.getDoc(dbSdk.doc(db, "entregas", user.uid));
         if (current !== generation) return;
-        el(submission.exists() ? "receipt" : "student").hidden = false;
+        if (submission.exists()) openReceipt(user, submission.data());
+        else el("student").hidden = false;
         readyUser = submission.exists() ? null : user;
       }
       status("");
@@ -295,7 +432,7 @@ async function start() {
       readyUser = null;
       el("form").reset();
       el("student").hidden = true;
-      el("receipt").hidden = false;
+      openReceipt(user, { answers, choices });
       status("");
     } catch {
       if (current === generation) status("A entrega não foi confirmada. Verifique a conexão e tente novamente.");
