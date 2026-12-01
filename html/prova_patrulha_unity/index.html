@@ -11,14 +11,27 @@
 <form id="form" novalidate>
 <div class="panel" data-panel>
 <h2>Configure a cena e os prefabs</h2>
-<p>Em <code>Cena2_Jogo</code>, posicione Moeda, Pocao e Inimigo dentro da câmera. Reserve espaço para o inimigo andar entre A e B.</p>
-<p>Nos prefabs, substitua o Box Collider 2D pelo colisor que acompanha o sprite. Confira as tags e marque Is Trigger. Mantenha o Rigidbody2D existente.</p>
-<label for="colliders">Quais colisores você usou na moeda, na poção e no inimigo?</label><textarea id="colliders" required maxlength="800" rows="3"></textarea>
+<aside>
+<h3>Deixe o site e o Unity lado a lado</h3>
+<p>No Windows, clique na janela do navegador e pressione <kbd>Windows</kbd> + <kbd>←</kbd>. Selecione o Unity na outra metade da tela. Se ele não aparecer como opção, clique na janela do Unity e pressione <kbd>Windows</kbd> + <kbd>→</kbd>.</p>
+<p>Ajuste a largura das janelas se precisar de mais espaço no Unity. Mantenha o roteiro aberto no navegador enquanto executa os passos.</p>
+</aside>
+<ol class="setup-steps">
+<li><strong>Baixe o pacote.</strong> No material da atividade, baixe o arquivo <code>MeuJogo2D_Prova.unitypackage</code> disponibilizado pela professora e salve-o no computador.</li>
+<li><strong>Crie um projeto 2D.</strong> No Unity Hub, clique em <strong>New project</strong>, selecione um modelo <strong>2D</strong>, dê um nome ao projeto e clique em <strong>Create project</strong>.</li>
+<li><strong>Importe o pacote.</strong> No projeto aberto, vá a <strong>Assets &gt; Import Package &gt; Custom Package…</strong>. Selecione o arquivo baixado, mantenha os itens selecionados e clique em <strong>Import</strong>.</li>
+<li><strong>Registre as duas cenas.</strong> Localize a cena de cadastro (Cena 1) e <code>Cena2_Jogo</code> em <code>Assets/Scenes</code>. Abra <strong>File &gt; Build Profiles &gt; Scene List</strong> e adicione as duas cenas. Deixe ambas marcadas, com a Cena 1 primeiro e <code>Cena2_Jogo</code> em seguida. Se houver uma <code>SampleScene</code> na lista, desmarque-a.</li>
+<li><strong>Confira os três prefabs.</strong> Abra <code>Moeda</code>, <code>Pocao</code> e <code>Inimigo</code> em <code>Assets/Prefabs</code>. Em cada um, substitua o <strong>Box Collider 2D</strong> por um colisor que acompanhe o formato do sprite. Ajuste o contorno, marque <strong>Is Trigger</strong>, confira se a tag corresponde ao objeto e mantenha o <strong>Rigidbody 2D</strong> existente. Salve cada prefab.</li>
+<li><strong>Organize os objetos na cena do jogo.</strong> Abra <code>Cena2_Jogo</code>. Na <strong>Hierarchy</strong>, confira se <code>Jogador</code> está presente. Se <code>Moeda</code>, <code>Pocao</code> ou <code>Inimigo</code> estiverem ausentes, arraste os respectivos prefabs da janela <strong>Project</strong> para a cena. Posicione os objetos dentro da área visível da câmera e reserve espaço para o inimigo andar entre A e B. Confira no <strong>Inspector</strong> se as instâncias têm as tags e os colisores corrigidos. No <code>Jogador</code>, confira se há <strong>Rigidbody 2D</strong>, um colisor 2D e o componente <strong>Jogador</strong> com a referência <code>uiText</code> preenchida. Salve a cena.</li>
+</ol>
+<label for="colliders">Quais colisores você usou na moeda, na poção e no inimigo?</label>
+<textarea id="colliders" required maxlength="800" rows="3"></textarea>
 <button type="button" data-step="1">Continuar</button>
 </div>
 <div class="panel" data-panel hidden>
 <h2>Complete a pausa no Inimigo.cs</h2>
 <p>Baixe o modelo, use-o como script do inimigo no Unity e complete os comentários marcados como <strong>LACUNA</strong>. Use <code>tempoDecorrido</code>, <code>tempoTerminou</code>, <code>Time.deltaTime</code> e <code>2f</code>.</p>
+<iframe class="code-preview" src="codigo-inimigo.html" title="Código-base do Inimigo.cs com lacunas comentadas" loading="lazy"></iframe>
 <a class="button" href="Inimigo.cs" download>Baixar Inimigo.cs</a>
 <p>O inimigo deve ir a A, esperar, seguir até B, esperar e repetir. Na cena, mantenha A e B visíveis na câmera.</p>
 <label for="answer-reset">O que você faz com o contador quando o inimigo chega a um ponto?</label><textarea id="answer-reset" required maxlength="800" rows="3"></textarea>
