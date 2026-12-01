@@ -7,6 +7,7 @@
 <style>
 body{margin:0;background:#f4f8f7;color:#192d37}
 pre{margin:0;padding:1rem;font:0.9rem/1.5 ui-monospace,Consolas,monospace;tab-size:4}
+mark{background:#fff0a8;color:#192d37;font-weight:700}
 </style>
 </head>
 <body>
@@ -18,7 +19,19 @@ fetch("Inimigo.cs", { cache: "no-cache" })
     if (!response.ok) throw new Error("Arquivo indisponível");
     return response.text();
   })
-  .then(code => { source.textContent = code; })
+  .then(code => {
+    source.replaceChildren();
+    code.split("\n").forEach((line, index) => {
+      if (index) source.append("\n");
+      if (/^\s*\/\/\s*lacuna\s+[1-4]\b/i.test(line)) {
+        const mark = document.createElement("mark");
+        mark.textContent = line;
+        source.append(mark);
+      } else {
+        source.append(line);
+      }
+    });
+  })
   .catch(() => {
     source.textContent = "Não foi possível abrir a visualização. Use o botão Baixar Inimigo.cs abaixo do quadro.";
   });

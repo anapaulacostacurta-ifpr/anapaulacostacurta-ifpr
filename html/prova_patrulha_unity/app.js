@@ -1,10 +1,17 @@
-import { grupos, questoesInimigoAnteriores } from "./questoes.js?v=3";
+import { grupos, questoesInimigoAnteriores } from "./questoes.js?v=5";
 import { firebaseConfig } from "./firebase-config.js";
 
 const el = id => document.getElementById(id);
 const answerIds = ["colliders", "scripts"];
 const answerField = el;
-const checkboxes = [...document.querySelectorAll("fieldset input[type=checkbox]")];
+const testLabels = {
+  nome: "O nome apareceu na interface.",
+  painel: "O painel iniciou com 0 pontos, 4 vidas e 2 poções.",
+  moeda: "A moeda desapareceu e a pontuação passou para 1.",
+  pocao: "A quantidade de poções passou para 3.",
+  dano: "O toque no inimigo descontou uma vida e registrou a mensagem no Console.",
+  patrulha: "O inimigo parou por cerca de 2 segundos nos dois pontos."
+};
 const panels = [...document.querySelectorAll("[data-panel]")];
 const status = message => { el("status").textContent = message; };
 
@@ -77,7 +84,7 @@ grupos.forEach((grupo, index) => {
     const preview = document.createElement("pre");
     for (const [index, line] of grupo.trecho.split("\n").entries()) {
       if (index) preview.append("\n");
-      preview.append(grupo.destacar && line.includes(grupo.destacar)
+      preview.append(grupo.destacar?.some(lacuna => line.includes(lacuna))
         ? textElement("mark", line) : line);
     }
     panel.append(preview);
@@ -102,6 +109,11 @@ grupos.forEach((grupo, index) => {
 });
 
 showScript(0);
+
+function isDriveFolder(value) {
+  return value.length <= 500 &&
+    /^https:\/\/drive[.]google[.]com\/drive\/(?:u\/[0-9]+\/)?folders\/[A-Za-z0-9_-]+\/?(?:[?][^\s#]*)?$/.test(value);
+}
 
 function downloadCode(code) {
   const url = URL.createObjectURL(new Blob([code], { type: "text/plain;charset=utf-8" }));
@@ -146,14 +158,21 @@ function renderDeliveries(snapshot) {
         });
       }
     }
-    const checked = checkboxes.filter(box => data.tests.includes(box.value))
-      .map(box => box.parentElement.textContent.trim());
-    if (data.tests.includes("patrulha")) checked.push("O inimigo parou por cerca de 2 segundos nos dois pontos.");
-    details.append(textElement("h3", "Testes marcados"),
-      textElement("p", checked.join(" ") || "Nenhum teste marcado."));
-    const button = textElement("button", "Baixar Inimigo.cs");
-    button.onclick = () => downloadCode(data.code);
-    details.append(button, textElement("pre", data.code));
+    const checked = data.tests.map(key => testLabels[key]).filter(Boolean);
+    if (checked.length) {
+      details.append(textElement("h3", "Testes marcados"), textElement("p", checked.join(" ")));
+    }
+    if (data.driveFolderUrl && isDriveFolder(data.driveFolderUrl)) {
+      const folder = textElement("a", "Abrir pasta da entrega no Google Drive");
+      folder.href = data.driveFolderUrl;
+      folder.target = "_blank";
+      folder.rel = "noopener noreferrer";
+      details.append(folder);
+    } else if (typeof data.code === "string") {
+      const button = textElement("button", "Baixar Inimigo.cs");
+      button.onclick = () => downloadCode(data.code);
+      details.append(button, textElement("pre", data.code));
+    }
     list.append(details);
   }
 }
@@ -254,22 +273,22 @@ async function start() {
         choices[id] = selected.value;
       }
     }
-    const file = el("file").files[0];
-    if (!file || file.name !== "Inimigo.cs" || file.size === 0 || file.size > 32768) {
-      status("Selecione um arquivo chamado Inimigo.cs com até 32 KB.");
-      el("file").focus();
+    const folderField = el("drive-folder");
+    const driveFolderUrl = folderField.value.trim();
+    if (!isDriveFolder(driveFolderUrl)) {
+      showStep(2);
+      status("Cole um link de pasta do Google Drive. Abra a pasta no Drive e use Compartilhar para copiar o link.");
+      folderField.focus();
       return;
     }
     busy = true;
     el("submit").disabled = true;
     status("Enviando…");
     try {
-      const code = await file.text();
-      if (!code.trim()) { status("O arquivo está vazio."); return; }
       if (current !== generation) return;
       await dbSdk.setDoc(dbSdk.doc(db, "entregas", user.uid), {
-        email: user.email, answers, choices, code, filename: file.name,
-        tests: checkboxes.filter(box => box.checked).map(box => box.value),
+        email: user.email, answers, choices, driveFolderUrl,
+        tests: [],
         createdAt: dbSdk.serverTimestamp()
       });
       if (current !== generation) return;

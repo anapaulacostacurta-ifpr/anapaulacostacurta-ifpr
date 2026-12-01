@@ -3,3 +3,7 @@
 .setup-steps{padding-left:1.5rem}.setup-steps li{margin-bottom:.8rem}code{overflow-wrap:anywhere}
 .code-preview{display:block;width:100%;height:clamp(21rem,60vh,38rem);margin:1rem 0;border:1px solid #789492;border-radius:8px;background:#f4f8f7}
 .script-tabs{display:flex;gap:.45rem;flex-wrap:wrap;margin:1rem 0}.script-tabs button{background:#e0edeb;color:#193a32}.script-tabs button[aria-pressed=true]{background:var(--accent);color:#fff}.code-option{display:flex;align-items:baseline;gap:.55rem;padding:.4rem .2rem;border-bottom:1px solid #d0dddd}.code-option code{white-space:pre-wrap;overflow-wrap:anywhere}.code-option input{flex:none}
+
+#script-panels pre mark{background:#fff0a8;color:#192d37;font-weight:700}
+
+.drive-input{display:block;width:100%;font:inherit;margin:.4rem 0 1rem;padding:.6rem;border:1px solid #75928f;border-radius:7px}

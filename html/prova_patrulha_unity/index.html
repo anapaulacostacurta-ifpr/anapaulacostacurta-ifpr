@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Patrulha no Unity 2D</title><link rel="stylesheet" href="style.css?v=4">
+<title>Patrulha no Unity 2D</title><link rel="stylesheet" href="style.css?v=5">
 <header><span>PROTOTIPAÇÃO DE JOGOS</span><button id="logout" hidden>Sair</button></header>
 <main>
-<section class="intro"><p>C# / UNITY 2D</p><h1>Patrulha com pausa</h1><p>Configure a cena, complete a espera de 2 segundos e envie seu script para avaliação.</p><p id="account"></p></section>
+<section class="intro"><p>C# / UNITY 2D</p><h1>Patrulha com pausa</h1><p>Configure a cena, complete a espera de 2 segundos e entregue o vídeo e os cinco scripts pelo Google Drive.</p><p id="account"></p></section>
 <section id="login"><h2>Acesse a atividade</h2><p>Entre com a conta Google usada na disciplina.</p><button id="google" disabled>Entrar com Google</button></section>
 <p id="status" role="status" aria-live="polite"></p>
 <section id="student" hidden>
@@ -25,21 +25,13 @@
 <li><strong>Confira os três prefabs.</strong> Abra <code>Moeda</code>, <code>Pocao</code> e <code>Inimigo</code> em <code>Assets/Prefabs</code>. Em cada um, substitua o <strong>Box Collider 2D</strong> por um colisor que acompanhe o formato do sprite. Ajuste o contorno, marque <strong>Is Trigger</strong>, confira se a tag corresponde ao objeto e mantenha o <strong>Rigidbody 2D</strong> existente. Salve cada prefab.</li>
 <li><strong>Confira os scripts no Inspector.</strong> Abra, um por vez, os prefabs <code>Inimigo</code>, <code>Moeda</code> e <code>Pocao</code> em <code>Assets/Prefabs</code>. Em cada prefab, verifique se o script correspondente do pacote aparece como componente no <strong>Inspector</strong>. Se estiver ausente, localize o arquivo <code>.cs</code> em <code>Assets</code> e arraste-o para o Inspector do prefab. Se houver <strong>Missing (Mono Script)</strong>, remova a referência quebrada antes de anexar o script correto. Salve o prefab. Confira também o componente <strong>Jogador</strong> no prefab do jogador ou no objeto <code>Jogador</code> da cena.</li>
 <li><strong>Confira os objetos da Cena2_Jogo.</strong> Se faltar <code>Moeda</code>, <code>Pocao</code> ou <code>Inimigo</code>, arraste o prefab para a cena. Confira nas instâncias as tags, os colisores e os scripts de <code>Moeda</code>, <code>Pocao</code> e <code>Inimigo</code>. Posicione os objetos e os pontos A e B na área visível da câmera. No objeto <code>Jogador</code>, confira o colisor, o <strong>Rigidbody 2D</strong> e a referência <code>uiText</code> ao texto do painel. Configure <strong>4 vidas</strong> no Inspector e salve a cena.</li>
-<li><strong>Deixe os testes prontos.</strong> Confira as duas cenas e salve o projeto. O <code>Inimigo.cs</code> tem declarações a completar na Etapa 2. Faça as verificações de configuração agora e volte ao checklist abaixo após completar o código e conseguir iniciar o modo Play pela Cena 1.</li>
+<li><strong>Deixe os testes prontos.</strong> Confira as duas cenas e salve o projeto. O <code>Inimigo.cs</code> tem declarações a completar na Etapa 2. Faça as verificações de configuração agora. Você vai iniciar o modo Play pela Cena 1 depois de completar o código.</li>
 </ol>
-<fieldset><legend>Marque os resultados que conseguiu confirmar no projeto-base</legend>
-<label><input type="checkbox" value="nome"> O nome apareceu na interface.</label>
-<label><input type="checkbox" value="painel"> O painel iniciou com 0 pontos, 4 vidas e 2 poções.</label>
-<label><input type="checkbox" value="moeda"> A moeda desapareceu e a pontuação passou para 1.</label>
-<label><input type="checkbox" value="pocao"> A quantidade de poções passou para 3.</label>
-<label><input type="checkbox" value="dano"> O toque no inimigo descontou uma vida e registrou a mensagem no Console.</label>
-
-</fieldset>
 <h3>Responda sobre o que você conferiu</h3>
 <p>Responda com uma frase curta por pergunta.</p>
-<label for="colliders">1. Quais colisores você usou na moeda, na poção e no inimigo?</label>
+<label for="colliders">1. Qual colisor 2D você usou no prefab Moeda?</label>
 <textarea id="colliders" required maxlength="800" rows="3"></textarea>
-<label for="scripts">2. Quais scripts você conferiu ou anexou aos prefabs Moeda, Poção e Inimigo no Inspector?</label>
+<label for="scripts">2. Qual script deve estar anexado ao prefab Poção?</label>
 <textarea id="scripts" required maxlength="800" rows="3"></textarea>
 <button type="button" data-step="1">Continuar</button>
 </div>
@@ -48,7 +40,7 @@
 <ol class="setup-steps">
 <li>Abra uma aba e leia o trecho de código.</li>
 <li>Marque uma alternativa por lacuna. No Unity, abra o arquivo indicado e escreva a opção escolhida no local da lacuna, com o modo Play desligado.</li>
-<li>Salve os scripts. Depois de completar as cinco abas, volte ao Unity e confira o Console. Teste a cena e marque apenas o que conseguiu confirmar.</li>
+<li>Salve os scripts. Depois de completar as cinco abas, volte ao Unity e confira o Console. Teste a cena antes de gravar o vídeo da Etapa 3.</li>
 </ol>
 <p>Se precisar de ajuda, informe à professora o nome do arquivo e o número da lacuna.</p>
 <div id="script-tabs" class="script-tabs" aria-label="Scripts da atividade"></div>
@@ -57,12 +49,23 @@
 <button type="button" data-step="2">Continuar</button>
 </div>
 <div class="panel" data-panel hidden>
-<h2>Etapa 3 · Envie o código</h2>
-<p>Selecione a versão editada de <code>Inimigo.cs</code>, clique em <strong>Enviar atividade</strong> e aguarde a confirmação <strong>Atividade entregue</strong>. Se o Unity impedir algum teste, deixe o item correspondente desmarcado e envie o código.</p>
-
-<label for="file">Arquivo final Inimigo.cs</label><input id="file" type="file" accept=".cs" required><p>Selecione o arquivo salvo no Unity. Limite de 32 KB.</p>
+<h2>Etapa 3 · Entregue o vídeo e os scripts</h2>
+<h3>1. Grave a tela do jogo</h3>
+<p>Faça um vídeo de <strong>até 5 minutos</strong>. Basta gravar a imagem da tela. O áudio é opcional.</p>
+<ol class="setup-steps">
+<li>Comece na <strong>Cena 1</strong>. Mostre você digitando um nome de teste e clicando em <strong>Iniciar</strong>.</li>
+<li>Mostre a transição para <strong>Cena2_Jogo</strong> e o mesmo nome aparecendo na interface.</li>
+<li>Mostre o inimigo indo de <strong>A a B e voltando</strong>, com uma pausa de <strong>2 segundos (<code>2f</code>)</strong> em cada ponto antes de retomar o movimento.</li>
+</ol>
+<h3>2. Monte a pasta de entrega no Google Drive</h3>
+<p>Coloque o vídeo e os cinco arquivos <code>.cs</code> na mesma pasta: <code>Inimigo.cs</code>, <code>Jogador.cs</code>, <code>Item.cs</code>, <code>Moeda.cs</code> e <code>Pocao.cs</code>.</p>
+<p>Na pasta, abra <strong>Compartilhar</strong>. Em <strong>Acesso geral</strong>, escolha <strong>Qualquer pessoa com o link</strong> e mantenha a permissão <strong>Leitor</strong>. Copie o link da pasta e teste-o em uma janela anônima para conferir se o vídeo e os cinco scripts abrem sem solicitar acesso.</p>
+<h3>3. Envie o link</h3>
+<label for="drive-folder">Link da pasta no Google Drive</label>
+<input id="drive-folder" class="drive-input" type="url" inputmode="url" autocomplete="off" maxlength="500" placeholder="https://drive.google.com/drive/folders/..." required>
+<p>Cole o link da pasta e clique em <strong>Enviar atividade</strong>. Aguarde a mensagem <strong>Atividade entregue</strong>.</p>
 <button id="submit">Enviar atividade</button>
 </div></form></section>
 <section id="receipt" hidden><h2>Atividade entregue</h2><p>Sua entrega foi registrada para avaliação da professora.</p></section>
 <section id="teacher" hidden><h2>Entregas da turma</h2><div id="deliveries"></div></section>
-</main><script type="module" src="app.js?v=6"></script></html>
+</main><script type="module" src="app.js?v=10"></script></html>

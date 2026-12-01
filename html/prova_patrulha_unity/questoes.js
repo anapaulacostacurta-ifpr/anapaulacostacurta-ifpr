@@ -103,20 +103,26 @@ public class Jogador : MonoBehaviour
         uiText.text = $"Pontos: {pontos} | Vidas: {vidas} | Poções: {pocao}";
     }
 }`,
-    destacar: "Lacuna 1",
-    orientacao: "Responda somente à Lacuna 1. Depois, aplique a alternativa escolhida no Unity e ative a chamada de Coletar na Lacuna 2.",
+    destacar: ["Lacuna 1", "Lacuna 2"],
+    orientacao: "Marque uma alternativa para cada lacuna. No Unity, substitua a linha comentada abaixo de cada lacuna pela opção que você marcou.",
     questoes: [
       ["jogadorItem1", "Qual linha encontra o componente Item no objeto do colisor outro ou em um de seus objetos-pai?",
         ["Item item = outro.GetComponent<Item>();",
          "Item item = GetComponentInParent<Item>();",
          "Item item = outro.GetComponentInParent<Item>();",
          "Item item = outro.GetComponentInChildren<Item>();",
-         "Item item = GetComponent<Item>();"]]
+         "Item item = GetComponent<Item>();"]],
+      ["jogadorItem2", "Qual linha chama Coletar no item encontrado e passa o jogador que está executando este script?",
+        ["item.Coletar(outro);",
+         "item.Coletar(item);",
+         "item.Coletar();",
+         "item.Coletar(this);",
+         "Coletar(this);"]]
     ]
   },
   {
     arquivo: "Inimigo.cs",
-    iframe: "codigo-inimigo.html",
+    iframe: "codigo-inimigo.html?v=2",
     orientacao: "Complete as quatro lacunas e salve o script antes de testar. Na Lacuna 2, substitua a linha comentada pelo if escolhido. As chaves e a contagem já estão no código.",
     questoes: [
       ["inimigo1", "Quais campos permitem começar andando, com o contador zerado?",
@@ -141,6 +147,7 @@ public class Jogador : MonoBehaviour
   },
   {
     arquivo: "Item.cs",
+    destacar: ["Lacuna 1"],
     trecho: "using UnityEngine;\n\npublic abstract class Item : MonoBehaviour\n{\n    protected void OnTriggerEnter2D(Collider2D outro)\n    {\n        // Lacuna 1: obtenha o jogador a partir do colisor outro.\n        if (jogador != null)\n        {\n            Coletar(jogador);\n        }\n    }\n\n    public abstract void Coletar(Jogador jogador);\n}",
     questoes: [
       ["item1", "Qual linha encontra o Jogador no objeto do colisor outro ou em um objeto-pai dele?",
@@ -153,6 +160,7 @@ public class Jogador : MonoBehaviour
   },
   {
     arquivo: "Moeda.cs",
+    destacar: ["Lacuna 1"],
     trecho: "public class Moeda : Item\n{\n    public override void Coletar(Jogador jogador)\n    {\n        // Lacuna 1: aumente a pontuação do jogador.\n        Destroy(gameObject);\n    }\n}",
     questoes: [
       ["moeda1", "Qual linha soma um ponto ao jogador que coletou a moeda?",
@@ -161,6 +169,7 @@ public class Jogador : MonoBehaviour
   },
   {
     arquivo: "Pocao.cs",
+    destacar: ["Lacuna 1"],
     trecho: "public class Pocao : Item\n{\n    public override void Coletar(Jogador jogador)\n    {\n        // Lacuna 1: aumente o contador de poções do jogador.\n    }\n}",
     questoes: [
       ["pocao1", "Qual linha soma uma poção ao jogador que tocou no item?",
