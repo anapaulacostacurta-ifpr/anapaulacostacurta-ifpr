@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Patrulha no Unity 2D</title><link rel="stylesheet" href="style.css">
+<title>Patrulha no Unity 2D</title><link rel="stylesheet" href="style.css?v=3">
 <header><span>PROTOTIPAÇÃO DE JOGOS</span><button id="logout" hidden>Sair</button></header>
 <main>
 <section class="intro"><p>C# / UNITY 2D</p><h1>Patrulha com pausa</h1><p>Configure a cena, complete a espera de 2 segundos e envie seu script para avaliação.</p><p id="account"></p></section>
 <section id="login"><h2>Acesse a atividade</h2><p>Entre com a conta Google usada na disciplina.</p><button id="google" disabled>Entrar com Google</button></section>
 <p id="status" role="status" aria-live="polite"></p>
 <section id="student" hidden>
-<nav aria-label="Etapas"><button type="button" data-step="0">1. Verificações no Unity</button><button type="button" data-step="1">2. Programação da pausa</button><button type="button" data-step="2">3. Entrega</button></nav>
+<nav aria-label="Etapas"><button type="button" data-step="0">1. Verificações no Unity</button><button type="button" data-step="1">2. Programação dos scripts</button><button type="button" data-step="2">3. Entrega</button></nav>
 <form id="form" novalidate>
 <div class="panel" data-panel>
 <h2>Etapa 1 · Prepare e verifique o projeto no Unity</h2>
@@ -23,9 +23,9 @@
 <li><strong>Importe o pacote.</strong> No projeto aberto, vá a <strong>Assets &gt; Import Package &gt; Custom Package…</strong>. Selecione o arquivo baixado, mantenha os itens selecionados e clique em <strong>Import</strong>.</li>
 <li><strong>Registre as duas cenas.</strong> Localize a cena de cadastro (Cena 1) e <code>Cena2_Jogo</code> em <code>Assets/Scenes</code>. Abra <strong>File &gt; Build Profiles &gt; Scene List</strong> e adicione as duas cenas. Deixe ambas marcadas, com a Cena 1 primeiro e <code>Cena2_Jogo</code> em seguida. Se houver uma <code>SampleScene</code> na lista, desmarque-a.</li>
 <li><strong>Confira os três prefabs.</strong> Abra <code>Moeda</code>, <code>Pocao</code> e <code>Inimigo</code> em <code>Assets/Prefabs</code>. Em cada um, substitua o <strong>Box Collider 2D</strong> por um colisor que acompanhe o formato do sprite. Ajuste o contorno, marque <strong>Is Trigger</strong>, confira se a tag corresponde ao objeto e mantenha o <strong>Rigidbody 2D</strong> existente. Salve cada prefab.</li>
-<li><strong>Confira os scripts no Inspector.</strong> Abra o prefab <code>Inimigo</code> em <code>Assets/Prefabs</code> e procure o componente <strong>Inimigo</strong>. Se estiver ausente, arraste <code>Inimigo.cs</code> da janela Project para o Inspector do prefab. Se houver <strong>Missing (Mono Script)</strong>, remova essa referência quebrada antes de anexar o script. Salve o prefab. Faça a mesma conferência com <code>Jogador.cs</code> no prefab <code>Jogador</code>, se houver, ou no objeto <code>Jogador</code> da cena.</li>
-<li><strong>Confira os objetos da Cena2_Jogo.</strong> Se faltar <code>Moeda</code>, <code>Pocao</code> ou <code>Inimigo</code>, arraste o prefab para a cena. Confira nas instâncias as tags, os colisores e o componente <strong>Inimigo</strong>. Posicione os objetos e os pontos A e B na área visível da câmera. No objeto <code>Jogador</code>, confira o colisor, o <strong>Rigidbody 2D</strong> e a referência <code>uiText</code> ao texto do painel. Configure <strong>4 vidas</strong> no Inspector e salve a cena.</li>
-<li><strong>Teste o projeto-base.</strong> Abra a Cena 1, pressione <strong>Play</strong>, digite um nome de teste e avance para <code>Cena2_Jogo</code>. Confira os itens abaixo e saia do modo Play antes de editar o script.</li>
+<li><strong>Confira os scripts no Inspector.</strong> Abra, um por vez, os prefabs <code>Inimigo</code>, <code>Moeda</code> e <code>Pocao</code> em <code>Assets/Prefabs</code>. Em cada prefab, verifique se o script correspondente do pacote aparece como componente no <strong>Inspector</strong>. Se estiver ausente, localize o arquivo <code>.cs</code> em <code>Assets</code> e arraste-o para o Inspector do prefab. Se houver <strong>Missing (Mono Script)</strong>, remova a referência quebrada antes de anexar o script correto. Salve o prefab. Confira também o componente <strong>Jogador</strong> no prefab do jogador ou no objeto <code>Jogador</code> da cena.</li>
+<li><strong>Confira os objetos da Cena2_Jogo.</strong> Se faltar <code>Moeda</code>, <code>Pocao</code> ou <code>Inimigo</code>, arraste o prefab para a cena. Confira nas instâncias as tags, os colisores e os scripts de <code>Moeda</code>, <code>Pocao</code> e <code>Inimigo</code>. Posicione os objetos e os pontos A e B na área visível da câmera. No objeto <code>Jogador</code>, confira o colisor, o <strong>Rigidbody 2D</strong> e a referência <code>uiText</code> ao texto do painel. Configure <strong>4 vidas</strong> no Inspector e salve a cena.</li>
+<li><strong>Teste o projeto-base.</strong> Abra a Cena 1, pressione <strong>Play</strong>, digite um nome de teste e avance para <code>Cena2_Jogo</code>. Confira os itens abaixo e saia do modo Play antes de editar o código. O projeto-base foi preparado para compilar com algumas linhas comentadas. Se uma interação ainda estiver incompleta, deixe o item desmarcado e siga para a Etapa 2.</li>
 </ol>
 <fieldset><legend>Marque os resultados que conseguiu confirmar no projeto-base</legend>
 <label><input type="checkbox" value="nome"> O nome apareceu na interface.</label>
@@ -40,21 +40,18 @@
 <button type="button" data-step="1">Continuar</button>
 </div>
 <div class="panel" data-panel hidden>
-<h2>Etapa 2 · Complete a pausa no Inimigo.cs</h2>
-<p>Abra o <code>Inimigo.cs</code> que você conferiu na Etapa 1. Use o código abaixo como referência e complete uma lacuna por vez.</p>
+<h2>Etapa 2 · Programe os cinco scripts</h2>
 <ol class="setup-steps">
-<li><strong>Lacuna 1.</strong> Antes de <code>Start()</code>, declare <code>tempoDecorrido</code> como <code>float</code> e <code>tempoTerminou</code> como <code>bool</code>. O contador começa em zero e o inimigo começa andando.</li>
-<li><strong>Lacuna 2.</strong> No início de <code>Update()</code>, some <code>Time.deltaTime</code> enquanto a espera estiver em andamento. Ao atingir <code>2f</code>, libere o movimento. Use <code>return</code> dentro do bloco de espera.</li>
-<li><strong>Lacuna 3.</strong> Ao chegar ao destino e escolher o próximo ponto, zere o contador e inicie uma nova espera.</li>
+<li>Abra uma aba e leia o trecho de código.</li>
+<li>Marque uma alternativa por lacuna. No Unity, abra o arquivo indicado e escreva a opção escolhida no local da lacuna, com o modo Play desligado.</li>
+<li>Salve os scripts. Depois de completar as cinco abas, volte ao Unity e confira o Console. Teste a cena e marque apenas o que conseguiu confirmar.</li>
 </ol>
-<iframe class="code-preview" src="codigo-inimigo.html" title="Código-base do Inimigo.cs com lacunas comentadas" loading="lazy"></iframe>
-<a class="button" href="Inimigo.cs" download>Baixar Inimigo.cs</a>
-<p>Salve o script. Confira o Console e execute <code>Cena2_Jogo</code> para validar o seu código.</p>
+<p>Se precisar de ajuda, informe à professora o nome do arquivo e o número da lacuna.</p>
+<div id="script-tabs" class="script-tabs" aria-label="Scripts da atividade"></div>
+<div id="script-panels"></div>
 <fieldset><legend>Teste da pausa</legend>
 <label><input type="checkbox" value="patrulha"> O inimigo parou por cerca de 2 segundos nos dois pontos.</label>
 </fieldset>
-<label for="answer-reset">O que você faz com o contador quando o inimigo chega a um ponto?</label><textarea id="answer-reset" required maxlength="800" rows="3"></textarea>
-<label for="resume">Qual condição permite que o inimigo volte a se mover?</label><textarea id="resume" required maxlength="800" rows="3"></textarea>
 <button type="button" data-step="2">Continuar</button>
 </div>
 <div class="panel" data-panel hidden>
@@ -66,4 +63,4 @@
 </div></form></section>
 <section id="receipt" hidden><h2>Atividade entregue</h2><p>Sua entrega foi registrada para avaliação da professora.</p></section>
 <section id="teacher" hidden><h2>Entregas da turma</h2><div id="deliveries"></div></section>
-</main><script type="module" src="app.js?v=2"></script></html>
+</main><script type="module" src="app.js?v=3"></script></html>

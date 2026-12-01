@@ -1,9 +1,10 @@
+import { grupos } from "./questoes.js?v=1";
 import { firebaseConfig } from "./firebase-config.js";
 
 const el = id => document.getElementById(id);
-const answerIds = ["colliders", "reset", "resume"];
-const answerField = id => el(id === "reset" ? "answer-reset" : id);
-const checkboxes = [...document.querySelectorAll("fieldset input")];
+const answerIds = ["colliders"];
+const answerField = el;
+const checkboxes = [...document.querySelectorAll("fieldset input[type=checkbox]")];
 const panels = [...document.querySelectorAll("[data-panel]")];
 const status = message => { el("status").textContent = message; };
 
@@ -46,6 +47,55 @@ function textElement(tag, value) {
   return node;
 }
 
+function showScript(index) {
+  [...el("script-panels").children].forEach((panel, i) => { panel.hidden = i !== index; });
+  [...el("script-tabs").children].forEach((button, i) => {
+    button.setAttribute("aria-pressed", String(i === index));
+  });
+}
+
+grupos.forEach((grupo, index) => {
+  const button = textElement("button", grupo.arquivo);
+  button.type = "button";
+  button.onclick = () => showScript(index);
+  el("script-tabs").append(button);
+
+  const panel = document.createElement("div");
+  panel.append(textElement("h3", grupo.arquivo));
+  if (grupo.iframe) {
+    const iframe = document.createElement("iframe");
+    iframe.className = "code-preview";
+    iframe.src = grupo.iframe;
+    iframe.title = "Modelo do Inimigo.cs com lacunas";
+    iframe.loading = "lazy";
+    const link = textElement("a", "Baixar Inimigo.cs");
+    link.href = "Inimigo.cs";
+    link.download = "Inimigo.cs";
+    panel.append(iframe, link);
+  } else {
+    panel.append(textElement("pre", grupo.trecho));
+  }
+
+  grupo.questoes.forEach(([id, pergunta, opcoes], number) => {
+    const field = document.createElement("fieldset");
+    field.append(textElement("legend", "Lacuna " + (number + 1) + " · " + pergunta));
+    opcoes.forEach((opcao, n) => {
+      const label = document.createElement("label");
+      label.className = "code-option";
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = id;
+      radio.value = "ABCDE"[n];
+      label.append(radio, textElement("code", radio.value + ". " + opcao));
+      field.append(label);
+    });
+    panel.append(field);
+  });
+  el("script-panels").append(panel);
+});
+
+showScript(0);
+
 function downloadCode(code) {
   const url = URL.createObjectURL(new Blob([code], { type: "text/plain;charset=utf-8" }));
   const link = document.createElement("a");
@@ -65,9 +115,20 @@ function renderDeliveries(snapshot) {
     details.append(textElement("summary", data.email + " · " +
       (data.createdAt?.toDate().toLocaleString("pt-BR") ?? "")));
     const labels = ["Colisores", "Reinício do contador", "Retomada do movimento"];
-    answerIds.forEach((key, index) => {
-      details.append(textElement("h3", labels[index]), textElement("p", data.answers[key]));
+    ["colliders", "reset", "resume"].forEach((key, index) => {
+      if (data.answers[key]) details.append(textElement("h3", labels[index]), textElement("p", data.answers[key]));
     });
+    if (data.choices) {
+      for (const grupo of grupos) {
+        details.append(textElement("h3", grupo.arquivo));
+        grupo.questoes.forEach(([id, , opcoes], index) => {
+          const letter = data.choices[id];
+          const code = opcoes["ABCDE".indexOf(letter)] ?? "";
+          details.append(textElement("p", "Lacuna " + (index + 1) + " · " + letter),
+            textElement("pre", code));
+        });
+      }
+    }
     const checked = checkboxes.filter(box => data.tests.includes(box.value))
       .map(box => box.parentElement.textContent.trim());
     details.append(textElement("h3", "Testes marcados"),
@@ -119,6 +180,7 @@ async function start() {
     readyUser = null;
     el("form").reset();
     showStep(0);
+    showScript(0);
     el("deliveries").replaceChildren();
     for (const id of ["student", "teacher", "receipt"]) el(id).hidden = true;
     el("logout").hidden = !user;
@@ -155,10 +217,24 @@ async function start() {
     const answers = Object.fromEntries(answerIds.map(id => [id, answerField(id).value.trim()]));
     const missing = answerIds.find(id => !answers[id]);
     if (missing) {
-      showStep(missing === "colliders" ? 0 : 1);
+      showStep(0);
       answerField(missing).focus();
-      status("Preencha os três campos de resposta para enviar.");
+      status("Informe os colisores usados na Etapa 1.");
       return;
+    }
+    const choices = {};
+    for (const [index, grupo] of grupos.entries()) {
+      for (const [id] of grupo.questoes) {
+        const selected = el("form").querySelector('input[name="' + id + '"]:checked');
+        if (!selected) {
+          showStep(1);
+          showScript(index);
+          el("form").querySelector('input[name="' + id + '"]').focus();
+          status("Marque uma alternativa em cada lacuna antes de enviar.");
+          return;
+        }
+        choices[id] = selected.value;
+      }
     }
     const file = el("file").files[0];
     if (!file || file.name !== "Inimigo.cs" || file.size === 0 || file.size > 32768) {
@@ -174,7 +250,7 @@ async function start() {
       if (!code.trim()) { status("O arquivo está vazio."); return; }
       if (current !== generation) return;
       await dbSdk.setDoc(dbSdk.doc(db, "entregas", user.uid), {
-        email: user.email, answers, code, filename: file.name,
+        email: user.email, answers, choices, code, filename: file.name,
         tests: checkboxes.filter(box => box.checked).map(box => box.value),
         createdAt: dbSdk.serverTimestamp()
       });
