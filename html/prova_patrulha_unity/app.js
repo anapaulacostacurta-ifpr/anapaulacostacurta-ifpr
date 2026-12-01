@@ -216,32 +216,52 @@ function renderStudentResults(data) {
   review.replaceChildren();
   for (const question of questions) {
     const detail = document.createElement("details");
+    detail.dataset.answerState = question.expected ? (question.selected === question.expected ? "correct" : "incorrect") : "";
+    detail.dataset.initialState = detail.dataset.answerState;
     const result = textElement("p", question.expected
       ? (question.selected === question.expected ? "Correta" : "Incorreta")
       : "Aguardando correção da professora");
     result.dataset.result = question.id;
+    result.dataset.initialText = result.textContent;
     detail.append(textElement("summary", question.label), result);
     if (question.expected) {
       detail.append(textElement("p", "Sua alternativa: " + question.selected),
-        textElement("pre", question.response),
+        responseElement("pre", question.response),
         textElement("p", "Alternativa correta: " + question.expected),
         textElement("pre", question.correction));
     } else {
-      detail.append(textElement("p", "Sua resposta: " + question.response));
+      detail.append(responseElement("p", "Sua resposta: " + question.response));
     }
     results.append(detail);
   }
 }
 
+function responseElement(tag, text) {
+  const element = textElement(tag, text);
+  element.className = "student-answer";
+  return element;
+}
+
 function showTeacherReview(review) {
   for (const node of el("student-results").querySelectorAll("[data-result]")) {
     const id = node.dataset.result;
-    if (review?.correct.includes(id)) node.textContent = "Correta · conferida pela professora";
-    if (review?.incorrect.includes(id)) node.textContent = "Incorreta · conferida pela professora";
+    const detail = node.parentElement;
+    const state = review?.correct.includes(id) ? "correct" : review?.incorrect.includes(id) ? "incorrect" : "";
+    detail.dataset.answerState = state || detail.dataset.initialState;
+    node.textContent = state
+      ? (state === "correct" ? "Correta" : "Incorreta") + " · conferida pela professora"
+      : node.dataset.initialText;
   }
   const panel = el("student-review");
   panel.replaceChildren(textElement("h3", "Devolutiva da professora"));
-  panel.append(textElement("p", review?.concept ? "Conceito Final: " + review.concept : "Conceito Final aguardando avaliação manual"));
+  if (review?.concept) {
+    const concept = document.createElement("p");
+    concept.className = "final-concept";
+    concept.append(textElement("span", "Conceito Final"), textElement("strong", review.concept));
+    panel.append(concept);
+  } else {
+    panel.append(textElement("p", "Conceito Final aguardando avaliação manual"));
+  }
   if (review?.comments) panel.append(textElement("p", review.comments));
 }
 
@@ -251,6 +271,8 @@ function reviewForm(questions, review, save) {
   const score = objectiveScore(questions);
   if (score) form.append(textElement("p", score));
   for (const question of questions) {
+    const group = document.createElement("div");
+    group.className = "review-question";
     const label = textElement("label", question.label);
     const select = document.createElement("select");
     for (const [value, title] of [["", "Pendente"], ["correct", "Correta"], ["incorrect", "Incorreta"]]) {
@@ -262,14 +284,17 @@ function reviewForm(questions, review, save) {
     else if (review?.incorrect.includes(question.id)) select.value = "incorrect";
     else if (question.expected) select.value = question.selected === question.expected ? "correct" : "incorrect";
     label.append(select);
-    form.append(label, textElement("p", "Resposta do aluno"), textElement(question.expected ? "pre" : "p",
+    group.dataset.answerState = select.value;
+    select.addEventListener("change", () => { group.dataset.answerState = select.value; });
+    group.append(label, textElement("p", "Resposta do aluno"), responseElement(question.expected ? "pre" : "p",
       (question.selected ? question.selected + ". " : "") + question.response));
     if (question.expected) {
-      form.append(textElement("p", "Resposta esperada: alternativa " + question.expected),
+      group.append(textElement("p", "Resposta esperada: alternativa " + question.expected),
         textElement("pre", question.correction));
     } else if (gabaritoEtapaUm[question.id]) {
-      form.append(textElement("p", "Resposta esperada no roteiro atual: " + gabaritoEtapaUm[question.id]));
+      group.append(textElement("p", "Resposta esperada no roteiro atual: " + gabaritoEtapaUm[question.id]));
     }
+    form.append(group);
     controls.set(question.id, select);
   }
   const commentLabel = textElement("label", "Comentários da avaliação manual do vídeo e dos scripts");

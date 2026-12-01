@@ -8,3 +8,12 @@
 
 .drive-input{display:block;width:100%;font:inherit;margin:.4rem 0 1rem;padding:.6rem;border:1px solid #75928f;border-radius:7px}
 .rubric-table{overflow-x:auto;margin:1rem 0}.rubric-table table{border-collapse:collapse;width:100%;font-size:.94rem}.rubric-table th,.rubric-table td{border:1px solid #a4b8b7;vertical-align:top;padding:.55rem;text-align:left}.rubric-table thead{background:#e0edeb}#deliveries select{display:block;margin:.35rem 0 .65rem;font:inherit;padding:.35rem}
+
+[data-answer-state="correct"]{--answer-ink:#14532d;--answer-fill:#e8f5eb}
+[data-answer-state="incorrect"]{--answer-ink:#991b1b;--answer-fill:#fff0f0}
+[data-answer-state] :is([data-result],.student-answer,select){color:var(--answer-ink,inherit)}
+[data-answer-state] :is([data-result],.student-answer){background:var(--answer-fill,#f3f7f7);padding:.5rem;border-radius:6px}
+[data-answer-state] [data-result]{font-weight:700}
+.review-question{padding:.65rem 0;border-bottom:1px solid #d0dddd}
+.final-concept{display:flex;align-items:center;gap:1rem;padding:.85rem 1rem;background:#e0edeb;border-left:5px solid var(--accent);border-radius:8px;color:#16333b;font-weight:700}
+.final-concept strong{font-size:2.15rem;line-height:1}
