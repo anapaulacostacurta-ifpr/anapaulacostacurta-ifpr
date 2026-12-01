@@ -133,6 +133,51 @@ const gabaritoInimigoAnterior = { inimigo1: "D", inimigo2: "A", inimigo3: "E" };
 
 const gabaritoEtapaUm = { colliders: "CircleCollider2D", scripts: "Pocao.cs" };
 
+const unityDocs = "https://docs.unity.com/en-us/engine/6000.0/";
+const csharpDocs = "https://learn.microsoft.com/pt-br/dotnet/csharp/language-reference/";
+const componentReference = ["Unity · GetComponentInParent", unityDocs + "script-reference/unityengine/component/getcomponentinparent"];
+const timeReference = ["Unity · Time.deltaTime", unityDocs + "script-reference/unityengine/time/deltatime"];
+const booleanReference = ["Microsoft Learn · Operadores lógicos", csharpDocs + "operators/boolean-logical-operators"];
+const arithmeticReference = ["Microsoft Learn · Operadores aritméticos", csharpDocs + "operators/arithmetic-operators"];
+
+const explanations = {
+  colliders: ["O CircleCollider2D tem formato circular e acompanha o contorno da moeda.",
+    ["Unity · CircleCollider2D", unityDocs + "script-reference/unityengine/circlecollider2d"]],
+  scripts: ["Pocao.cs é o script que define o que a poção faz quando é coletada. Anexe-o ao prefab Poção pelo Inspector.",
+    ["Unity · Scripts como componentes", unityDocs + "manual/scripting/get-started/fundamental-unity-types/class-mono-behaviour"]],
+  reset: ["Ao chegar ao destino, zere o contador para começar uma nova pausa.", timeReference],
+  resume: ["A espera termina quando o contador chega a 2 segundos ou ultrapassa esse valor.", timeReference],
+  jogador1: ["O operador -- diminui o valor de vidas em 1.", arithmeticReference],
+  jogadorItem1: ["A busca começa no objeto do colisor outro e sobe pelos objetos-pai até encontrar um Item. Isso funciona mesmo quando o colisor está em um objeto filho.", componentReference],
+  jogadorItem2: ["Neste script, this é o próprio Jogador que tocou no item. Coletar(this) entrega essa referência ao item.",
+    ["Microsoft Learn · Palavra-chave this", csharpDocs + "keywords/this"]],
+  inimigo1: ["O contador começa em zero e aceita frações de segundo. tempoTerminou começa com true para o inimigo poder andar logo no início.", timeReference],
+  inimigo2: ["O sinal ! inverte o valor de tempoTerminou. O bloco roda enquanto a pausa ainda estiver em andamento.", booleanReference],
+  inimigo3: ["Quando o contador chega a 2 segundos, true indica que a espera acabou. O return encerra esse quadro e o movimento volta no quadro seguinte.", timeReference],
+  inimigo4: ["Zerar tempoDecorrido reinicia a contagem. Definir tempoTerminou como false faz o inimigo esperar novamente ao chegar a A ou B.", timeReference],
+  item1: ["A busca começa no objeto do colisor outro e sobe pelos objetos-pai até encontrar o componente Jogador.", componentReference],
+  item2: ["O método abstract define o que as subclasses concretas devem implementar. public permite que outro script, como Jogador.cs, chame Coletar.",
+    ["Microsoft Learn · Modificador abstract", csharpDocs + "keywords/abstract"]],
+  moeda1: ["O operador ++ soma 1 ao campo pontos do jogador que coletou a moeda.", arithmeticReference],
+  pocao1: ["O operador ++ soma 1 ao campo pocao do jogador que coletou a poção.", arithmeticReference]
+};
+
+const previousEnemyExplanations = {
+  inimigo2: ["O código soma Time.deltaTime a cada quadro. Ao atingir 2 segundos, encerra a espera, e o return impede movimento nesse mesmo quadro.", timeReference],
+  inimigo3: explanations.inimigo4
+};
+
+function explanationElement([message, [label, url]]) {
+  const box = document.createElement("div");
+  const link = textElement("a", label);
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  box.append(textElement("h4", "Por que essa resposta está correta?"),
+    textElement("p", message), link);
+  return box;
+}
+
 function deliveryQuestions(data) {
   const questions = [];
   const labels = {
@@ -157,7 +202,8 @@ function deliveryQuestions(data) {
         " · Lacuna " + (number + 1) + " — " + prompt;
       questions.push({ id: key, label, selected, expected,
         response: alternatives["ABCDE".indexOf(selected)],
-        correction: alternatives["ABCDE".indexOf(expected)] });
+        correction: alternatives["ABCDE".indexOf(expected)],
+        explanation: (previousEnemy && previousEnemyExplanations[key]) || explanations[key] });
     });
   }
   return questions;
@@ -229,8 +275,18 @@ function renderStudentResults(data) {
         responseElement("pre", question.response),
         textElement("p", "Alternativa correta: " + question.expected),
         textElement("pre", question.correction));
+      if (question.explanation) detail.append(explanationElement(question.explanation));
     } else {
       detail.append(responseElement("p", "Sua resposta: " + question.response));
+      if (explanations[question.id]) {
+        const feedback = document.createElement("div");
+        feedback.dataset.openFeedback = "";
+        feedback.hidden = true;
+        const expected = gabaritoEtapaUm[question.id];
+        if (expected) feedback.append(textElement("p", "Resposta de referência do roteiro atual: " + expected));
+        feedback.append(explanationElement(explanations[question.id]));
+        detail.append(feedback);
+      }
     }
     results.append(detail);
   }
@@ -248,6 +304,8 @@ function showTeacherReview(review) {
     const detail = node.parentElement;
     const state = review?.correct.includes(id) ? "correct" : review?.incorrect.includes(id) ? "incorrect" : "";
     detail.dataset.answerState = state || detail.dataset.initialState;
+    const openFeedback = detail.querySelector("[data-open-feedback]");
+    if (openFeedback) openFeedback.hidden = !state;
     node.textContent = state
       ? (state === "correct" ? "Correta" : "Incorreta") + " · conferida pela professora"
       : node.dataset.initialText;
