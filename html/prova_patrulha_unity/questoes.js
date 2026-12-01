@@ -1,15 +1,123 @@
 export const grupos = [
   {
     arquivo: "Jogador.cs",
-    trecho: 'void OnTriggerEnter2D(Collider2D outro)\n{\n    if (outro.CompareTag("Inimigo"))\n    {\n        // Lacuna 1: retire uma vida.\n        Debug.Log("Você perdeu uma vida!");\n    }\n}',
+    trecho: `using System;
+using TMPro;
+using UnityEditor.Experimental.GraphView;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+public class Jogador : MonoBehaviour
+{
+    // -----------------------------
+    // VARIÁVEIS DO JOGADOR
+    // -----------------------------
+
+    public int vidas = 3;    // Vida inicial do jogador
+    public int pocao = 2;    // Quantidade de poções disponíveis
+    public int pontos = 0;   // Pontuação (moedas coletadas)
+    public TMP_Text uiText;
+
+    public float velocidade = 5f;  // Velocidade de movimentação
+
+    private Rigidbody2D rb;        // Componente responsável pelo movimento com física
+    private Vector2 direcao;     // Direção do movimento
+
+    // -----------------------------
+    // INICIALIZAÇÃO
+    // -----------------------------
+
+    void Start()
+    {
+        // Pegamos o componente Rigidbody2D do próprio jogador
+        rb = GetComponent<Rigidbody2D>();
+
+        // Mostra no console o estado atual do jogador
+        Debug.Log($"Pontos: {pontos} | Vidas: {vidas} | Poções: {pocao}");
+        uiText.text = $"Pontos: {pontos} | Vidas: {vidas} | Poções: {pocao}";
+    }
+
+    // -----------------------------
+    // ENTRADAS DO TECLADO
+    // -----------------------------
+
+    void Update()
+    {
+        float horizontal = 0f;
+        float vertical = 0f;
+
+        // Detecta as teclas pressionadas e armazena a direção desejada
+        if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed)
+            horizontal = -1f;
+        else if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed)
+            horizontal = 1f;
+
+        if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed)
+            vertical = 1f;
+        else if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed)
+            vertical = -1f;
+
+        direcao = new Vector2(horizontal, vertical).normalized;
+
+        uiText.text = $"Pontos: {pontos} | Vidas: {vidas} | Poções: {pocao}";
+    }
+
+    // -----------------------------
+    // MOVIMENTO DO JOGADOR
+    // -----------------------------
+
+    void FixedUpdate()
+    {
+        // Move o jogador com base na direção e velocidade
+        rb.MovePosition(rb.position + direcao * velocidade * Time.fixedDeltaTime);
+    }
+
+    // -----------------------------
+    // COLISÕES COM OBJETOS DO JOGO
+    // -----------------------------
+
+    void OnTriggerEnter2D(Collider2D outro)
+    {
+        Debug.Log($"Você tocou em {outro.name} (tag: {outro.tag}).");
+
+        if (outro.CompareTag("Inimigo"))
+        {
+            vidas--;
+            Debug.Log("Você perdeu uma vida!");
+        }
+        else
+        {
+            // Lacuna 1: Obtenha a referência ao item a partir do outro collider.
+            //Item item = outro.GetComponentInParent<Item>();
+
+            if (item == null)
+            {
+                return;
+            }
+
+            // Lacuna 2: Chame o método Coletar do item, passando a referência ao jogador.
+            //item.Coletar(this);
+        }
+
+        uiText.text = $"Pontos: {pontos} | Vidas: {vidas} | Poções: {pocao}";
+    }
+}`,
+    destacar: "Lacuna 1",
+    orientacao: "Responda somente à Lacuna 1. Depois, aplique a alternativa escolhida no Unity e ative a chamada de Coletar na Lacuna 2.",
     questoes: [
-      ["jogador1", "Qual linha desconta exatamente uma vida?",
-        ["vidas++;", "vidas--;", "pontos--;", "pocao--;", "vidas = 0;"]]
+      ["jogadorItem1", "Qual linha encontra o componente Item no objeto do colisor outro ou em um de seus objetos-pai?",
+        ["Item item = outro.GetComponent<Item>();",
+         "Item item = GetComponentInParent<Item>();",
+         "Item item = outro.GetComponentInParent<Item>();",
+         "Item item = outro.GetComponentInChildren<Item>();",
+         "Item item = GetComponent<Item>();"]]
     ]
   },
   {
     arquivo: "Inimigo.cs",
     iframe: "codigo-inimigo.html",
+    orientacao: "Complete as quatro lacunas e salve o script antes de testar. Na Lacuna 2, substitua a linha comentada pelo if escolhido. As chaves e a contagem já estão no código.",
     questoes: [
       ["inimigo1", "Quais campos permitem começar andando, com o contador zerado?",
         ["private float tempoDecorrido = 0f;\nprivate bool tempoTerminou = false;",
@@ -17,13 +125,13 @@ export const grupos = [
          "private float tempoDecorrido = 1f;\nprivate bool tempoTerminou = true;",
          "private float tempoDecorrido = 0f;\nprivate bool tempoTerminou = true;",
          "private int tempoDecorrido = 0;\nprivate bool tempoTerminou = true;"]],
-      ["inimigo2", "Qual bloco acumula o tempo enquanto o inimigo está parado e encerra a pausa a partir de 2 segundos?",
-        ['if (!tempoTerminou)\n{\n    tempoDecorrido += Time.deltaTime;\n    if (tempoDecorrido >= 2f) tempoTerminou = true;\n    return;\n}',
-         'if (!tempoTerminou)\n{\n    tempoDecorrido = Time.deltaTime;\n    if (tempoDecorrido >= 2f) tempoTerminou = true;\n    return;\n}',
-         'if (tempoTerminou)\n{\n    tempoDecorrido += Time.deltaTime;\n    if (tempoDecorrido >= 2f) tempoTerminou = true;\n    return;\n}',
-         'if (!tempoTerminou)\n{\n    tempoDecorrido += Time.deltaTime;\n    if (tempoDecorrido <= 2f) tempoTerminou = true;\n    return;\n}',
-         'if (!tempoTerminou)\n{\n    tempoDecorrido += Time.deltaTime;\n    if (tempoDecorrido >= 2f) tempoTerminou = false;\n    return;\n}']],
-      ["inimigo3", "Quais atribuições iniciam uma nova pausa ao chegar ao destino?",
+      ["inimigo2", "Qual condição executa o bloco de espera somente enquanto a pausa estiver em andamento?",
+        ["if (tempoTerminou)", "if (!tempoTerminou)", "if (tempoDecorrido >= 2f)",
+         "if (tempoDecorrido == 0f)", "if (tempoDecorrido < 0f)"]],
+      ["inimigo3", "Qual linha indica que a espera terminou ao atingir 2 segundos?",
+        ["tempoTerminou = false;", "tempoDecorrido = 0f;", "tempoTerminou = true;",
+         "tempoDecorrido = 2f;", "tempoTerminou = !true;"]],
+      ["inimigo4", "Quais atribuições iniciam uma nova pausa ao chegar ao destino?",
         ["tempoDecorrido = 2f;\ntempoTerminou = true;",
          "tempoDecorrido = 0f;\ntempoTerminou = true;",
          "tempoDecorrido = 1f;\ntempoTerminou = false;",
@@ -60,3 +168,24 @@ export const grupos = [
     ]
   }
 ];
+
+export const questoesInimigoAnteriores = [
+      ["inimigo1", "Quais campos permitem começar andando, com o contador zerado?",
+        ["private float tempoDecorrido = 0f;\nprivate bool tempoTerminou = false;",
+         "private float tempoDecorrido = 2f;\nprivate bool tempoTerminou = true;",
+         "private float tempoDecorrido = 1f;\nprivate bool tempoTerminou = true;",
+         "private float tempoDecorrido = 0f;\nprivate bool tempoTerminou = true;",
+         "private int tempoDecorrido = 0;\nprivate bool tempoTerminou = true;"]],
+      ["inimigo2", "Qual bloco acumula o tempo enquanto o inimigo está parado e encerra a pausa a partir de 2 segundos?",
+        ['if (!tempoTerminou)\n{\n    tempoDecorrido += Time.deltaTime;\n    if (tempoDecorrido >= 2f) tempoTerminou = true;\n    return;\n}',
+         'if (!tempoTerminou)\n{\n    tempoDecorrido = Time.deltaTime;\n    if (tempoDecorrido >= 2f) tempoTerminou = true;\n    return;\n}',
+         'if (tempoTerminou)\n{\n    tempoDecorrido += Time.deltaTime;\n    if (tempoDecorrido >= 2f) tempoTerminou = true;\n    return;\n}',
+         'if (!tempoTerminou)\n{\n    tempoDecorrido += Time.deltaTime;\n    if (tempoDecorrido <= 2f) tempoTerminou = true;\n    return;\n}',
+         'if (!tempoTerminou)\n{\n    tempoDecorrido += Time.deltaTime;\n    if (tempoDecorrido >= 2f) tempoTerminou = false;\n    return;\n}']],
+      ["inimigo3", "Quais atribuições iniciam uma nova pausa ao chegar ao destino?",
+        ["tempoDecorrido = 2f;\ntempoTerminou = true;",
+         "tempoDecorrido = 0f;\ntempoTerminou = true;",
+         "tempoDecorrido = 1f;\ntempoTerminou = false;",
+         "tempoDecorrido = 2f;\ntempoTerminou = false;",
+         "tempoDecorrido = 0f;\ntempoTerminou = false;"]]
+    ];

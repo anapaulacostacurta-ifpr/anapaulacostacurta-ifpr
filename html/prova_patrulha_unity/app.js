@@ -1,8 +1,8 @@
-import { grupos } from "./questoes.js?v=1";
+import { grupos, questoesInimigoAnteriores } from "./questoes.js?v=3";
 import { firebaseConfig } from "./firebase-config.js";
 
 const el = id => document.getElementById(id);
-const answerIds = ["colliders"];
+const answerIds = ["colliders", "scripts"];
 const answerField = el;
 const checkboxes = [...document.querySelectorAll("fieldset input[type=checkbox]")];
 const panels = [...document.querySelectorAll("[data-panel]")];
@@ -62,6 +62,7 @@ grupos.forEach((grupo, index) => {
 
   const panel = document.createElement("div");
   panel.append(textElement("h3", grupo.arquivo));
+  if (grupo.orientacao) panel.append(textElement("p", grupo.orientacao));
   if (grupo.iframe) {
     const iframe = document.createElement("iframe");
     iframe.className = "code-preview";
@@ -73,7 +74,13 @@ grupos.forEach((grupo, index) => {
     link.download = "Inimigo.cs";
     panel.append(iframe, link);
   } else {
-    panel.append(textElement("pre", grupo.trecho));
+    const preview = document.createElement("pre");
+    for (const [index, line] of grupo.trecho.split("\n").entries()) {
+      if (index) preview.append("\n");
+      preview.append(grupo.destacar && line.includes(grupo.destacar)
+        ? textElement("mark", line) : line);
+    }
+    panel.append(preview);
   }
 
   grupo.questoes.forEach(([id, pergunta, opcoes], number) => {
@@ -114,15 +121,25 @@ function renderDeliveries(snapshot) {
     const details = document.createElement("details");
     details.append(textElement("summary", data.email + " · " +
       (data.createdAt?.toDate().toLocaleString("pt-BR") ?? "")));
-    const labels = ["Colisores", "Reinício do contador", "Retomada do movimento"];
-    ["colliders", "reset", "resume"].forEach((key, index) => {
+    const labels = ["Colisores", "Scripts dos prefabs", "Reinício do contador", "Retomada do movimento"];
+    ["colliders", "scripts", "reset", "resume"].forEach((key, index) => {
       if (data.answers[key]) details.append(textElement("h3", labels[index]), textElement("p", data.answers[key]));
     });
     if (data.choices) {
       for (const grupo of grupos) {
         details.append(textElement("h3", grupo.arquivo));
-        grupo.questoes.forEach(([id, , opcoes], index) => {
-          const letter = data.choices[id];
+        const questoes = grupo.arquivo === "Inimigo.cs" && !data.choices.inimigo4
+        ? questoesInimigoAnteriores : grupo.questoes;
+      questoes.forEach(([id, , opcoes], index) => {
+          const previous = id === "jogadorItem1" && !data.choices[id];
+          const letter = previous ? data.choices.jogador1 : data.choices[id];
+          if (!letter) return;
+          if (previous) {
+            const oldOptions = ["vidas++;", "vidas--;", "pontos--;", "pocao--;", "vidas = 0;"];
+            details.append(textElement("p", "Questão anterior sobre perda de vida · " + letter),
+              textElement("pre", oldOptions["ABCDE".indexOf(letter)] ?? ""));
+            return;
+          }
           const code = opcoes["ABCDE".indexOf(letter)] ?? "";
           details.append(textElement("p", "Lacuna " + (index + 1) + " · " + letter),
             textElement("pre", code));
@@ -131,6 +148,7 @@ function renderDeliveries(snapshot) {
     }
     const checked = checkboxes.filter(box => data.tests.includes(box.value))
       .map(box => box.parentElement.textContent.trim());
+    if (data.tests.includes("patrulha")) checked.push("O inimigo parou por cerca de 2 segundos nos dois pontos.");
     details.append(textElement("h3", "Testes marcados"),
       textElement("p", checked.join(" ") || "Nenhum teste marcado."));
     const button = textElement("button", "Baixar Inimigo.cs");
@@ -219,7 +237,7 @@ async function start() {
     if (missing) {
       showStep(0);
       answerField(missing).focus();
-      status("Informe os colisores usados na Etapa 1.");
+      status("Responda às duas perguntas abertas da Etapa 1.");
       return;
     }
     const choices = {};

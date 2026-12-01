@@ -13,7 +13,7 @@ pre{margin:0;padding:1rem;font:0.9rem/1.5 ui-monospace,Consolas,monospace;tab-si
 <pre tabindex="0"><code id="source">Carregando Inimigo.cs…</code></pre>
 <script>
 const source = document.getElementById("source");
-fetch("Inimigo.cs")
+fetch("Inimigo.cs", { cache: "no-cache" })
   .then(response => {
     if (!response.ok) throw new Error("Arquivo indisponível");
     return response.text();

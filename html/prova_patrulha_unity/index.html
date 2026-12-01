@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Patrulha no Unity 2D</title><link rel="stylesheet" href="style.css?v=3">
+<title>Patrulha no Unity 2D</title><link rel="stylesheet" href="style.css?v=4">
 <header><span>PROTOTIPAÇÃO DE JOGOS</span><button id="logout" hidden>Sair</button></header>
 <main>
 <section class="intro"><p>C# / UNITY 2D</p><h1>Patrulha com pausa</h1><p>Configure a cena, complete a espera de 2 segundos e envie seu script para avaliação.</p><p id="account"></p></section>
@@ -25,7 +25,7 @@
 <li><strong>Confira os três prefabs.</strong> Abra <code>Moeda</code>, <code>Pocao</code> e <code>Inimigo</code> em <code>Assets/Prefabs</code>. Em cada um, substitua o <strong>Box Collider 2D</strong> por um colisor que acompanhe o formato do sprite. Ajuste o contorno, marque <strong>Is Trigger</strong>, confira se a tag corresponde ao objeto e mantenha o <strong>Rigidbody 2D</strong> existente. Salve cada prefab.</li>
 <li><strong>Confira os scripts no Inspector.</strong> Abra, um por vez, os prefabs <code>Inimigo</code>, <code>Moeda</code> e <code>Pocao</code> em <code>Assets/Prefabs</code>. Em cada prefab, verifique se o script correspondente do pacote aparece como componente no <strong>Inspector</strong>. Se estiver ausente, localize o arquivo <code>.cs</code> em <code>Assets</code> e arraste-o para o Inspector do prefab. Se houver <strong>Missing (Mono Script)</strong>, remova a referência quebrada antes de anexar o script correto. Salve o prefab. Confira também o componente <strong>Jogador</strong> no prefab do jogador ou no objeto <code>Jogador</code> da cena.</li>
 <li><strong>Confira os objetos da Cena2_Jogo.</strong> Se faltar <code>Moeda</code>, <code>Pocao</code> ou <code>Inimigo</code>, arraste o prefab para a cena. Confira nas instâncias as tags, os colisores e os scripts de <code>Moeda</code>, <code>Pocao</code> e <code>Inimigo</code>. Posicione os objetos e os pontos A e B na área visível da câmera. No objeto <code>Jogador</code>, confira o colisor, o <strong>Rigidbody 2D</strong> e a referência <code>uiText</code> ao texto do painel. Configure <strong>4 vidas</strong> no Inspector e salve a cena.</li>
-<li><strong>Teste o projeto-base.</strong> Abra a Cena 1, pressione <strong>Play</strong>, digite um nome de teste e avance para <code>Cena2_Jogo</code>. Confira os itens abaixo e saia do modo Play antes de editar o código. O projeto-base foi preparado para compilar com algumas linhas comentadas. Se uma interação ainda estiver incompleta, deixe o item desmarcado e siga para a Etapa 2.</li>
+<li><strong>Deixe os testes prontos.</strong> Confira as duas cenas e salve o projeto. O <code>Inimigo.cs</code> tem declarações a completar na Etapa 2. Faça as verificações de configuração agora e volte ao checklist abaixo após completar o código e conseguir iniciar o modo Play pela Cena 1.</li>
 </ol>
 <fieldset><legend>Marque os resultados que conseguiu confirmar no projeto-base</legend>
 <label><input type="checkbox" value="nome"> O nome apareceu na interface.</label>
@@ -35,8 +35,12 @@
 <label><input type="checkbox" value="dano"> O toque no inimigo descontou uma vida e registrou a mensagem no Console.</label>
 
 </fieldset>
-<label for="colliders">Quais colisores você usou na moeda, na poção e no inimigo?</label>
+<h3>Responda sobre o que você conferiu</h3>
+<p>Responda com uma frase curta por pergunta.</p>
+<label for="colliders">1. Quais colisores você usou na moeda, na poção e no inimigo?</label>
 <textarea id="colliders" required maxlength="800" rows="3"></textarea>
+<label for="scripts">2. Quais scripts você conferiu ou anexou aos prefabs Moeda, Poção e Inimigo no Inspector?</label>
+<textarea id="scripts" required maxlength="800" rows="3"></textarea>
 <button type="button" data-step="1">Continuar</button>
 </div>
 <div class="panel" data-panel hidden>
@@ -49,9 +53,7 @@
 <p>Se precisar de ajuda, informe à professora o nome do arquivo e o número da lacuna.</p>
 <div id="script-tabs" class="script-tabs" aria-label="Scripts da atividade"></div>
 <div id="script-panels"></div>
-<fieldset><legend>Teste da pausa</legend>
-<label><input type="checkbox" value="patrulha"> O inimigo parou por cerca de 2 segundos nos dois pontos.</label>
-</fieldset>
+
 <button type="button" data-step="2">Continuar</button>
 </div>
 <div class="panel" data-panel hidden>
@@ -63,4 +65,4 @@
 </div></form></section>
 <section id="receipt" hidden><h2>Atividade entregue</h2><p>Sua entrega foi registrada para avaliação da professora.</p></section>
 <section id="teacher" hidden><h2>Entregas da turma</h2><div id="deliveries"></div></section>
-</main><script type="module" src="app.js?v=3"></script></html>
+</main><script type="module" src="app.js?v=6"></script></html>
