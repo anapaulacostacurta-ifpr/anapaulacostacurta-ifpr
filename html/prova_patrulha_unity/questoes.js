@@ -147,15 +147,21 @@ public class Jogador : MonoBehaviour
   },
   {
     arquivo: "Item.cs",
-    destacar: ["Lacuna 1"],
-    trecho: "using UnityEngine;\n\npublic abstract class Item : MonoBehaviour\n{\n    protected void OnTriggerEnter2D(Collider2D outro)\n    {\n        // Lacuna 1: obtenha o jogador a partir do colisor outro.\n        if (jogador != null)\n        {\n            Coletar(jogador);\n        }\n    }\n\n    public abstract void Coletar(Jogador jogador);\n}",
+    destacar: ["Lacuna 1", "Lacuna 2"],
+    trecho: "using UnityEngine;\n\npublic abstract class Item : MonoBehaviour\n{\n    protected void OnTriggerEnter2D(Collider2D outro)\n    {\n        // Lacuna 1: obtenha o jogador a partir do colisor outro.\n        if (jogador != null)\n        {\n            Coletar(jogador);\n        }\n    }\n\n    // Lacuna 2: declare o método abstrato Coletar para as subclasses.\n}",
     questoes: [
       ["item1", "Qual linha encontra o Jogador no objeto do colisor outro ou em um objeto-pai dele?",
         ["Jogador jogador = outro.GetComponent<Jogador>();",
          "Jogador jogador = GetComponentInParent<Jogador>();",
          "Jogador jogador = outro.GetComponentInChildren<Jogador>();",
          "Jogador jogador = outro.GetComponentInParent<Jogador>();",
-         "Jogador jogador = GetComponent<Jogador>();"]]
+          "Jogador jogador = GetComponent<Jogador>();"]],
+      ["item2", "Qual declaração obriga as subclasses concretas a implementar Coletar e permite que o Jogador chame o método?",
+        ["public void Coletar(Jogador jogador);",
+         "public abstract void Coletar(Jogador jogador);",
+         "protected abstract void Coletar(Jogador jogador);",
+         "public abstract void Coletar(Item item);",
+         "public abstract Jogador Coletar();"]]
     ]
   },
   {

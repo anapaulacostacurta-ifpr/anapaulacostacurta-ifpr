@@ -1,4 +1,4 @@
-import { grupos, questoesInimigoAnteriores } from "./questoes.js?v=5";
+import { grupos, questoesInimigoAnteriores } from "./questoes.js?v=6";
 import { firebaseConfig } from "./firebase-config.js";
 
 const el = id => document.getElementById(id);
@@ -127,9 +127,11 @@ function downloadCode(code) {
 const gabarito = {
   jogador1: "B", jogadorItem1: "C", jogadorItem2: "D",
   inimigo1: "D", inimigo2: "B", inimigo3: "C", inimigo4: "E",
-  item1: "D", moeda1: "C", pocao1: "E"
+  item1: "D", item2: "B", moeda1: "C", pocao1: "E"
 };
 const gabaritoInimigoAnterior = { inimigo1: "D", inimigo2: "A", inimigo3: "E" };
+
+const gabaritoEtapaUm = { colliders: "CircleCollider2D", scripts: "Pocao.cs" };
 
 function deliveryQuestions(data) {
   const questions = [];
@@ -212,7 +214,7 @@ function showTeacherReview(review) {
   }
   const panel = el("student-review");
   panel.replaceChildren(textElement("h3", "Devolutiva da professora"));
-  panel.append(textElement("p", review?.concept ? "Conceito Final: " + review.concept : "Conceito Final pendente"));
+  panel.append(textElement("p", review?.concept ? "Conceito Final: " + review.concept : "Conceito Final aguardando avaliação manual"));
   if (review?.comments) panel.append(textElement("p", review.comments));
 }
 
@@ -232,9 +234,12 @@ function reviewForm(questions, review, save) {
     label.append(select);
     form.append(label, textElement(question.expected ? "pre" : "p",
       (question.selected ? question.selected + ". " : "") + question.response));
+    if (gabaritoEtapaUm[question.id]) {
+      form.append(textElement("p", "Resposta esperada no roteiro atual: " + gabaritoEtapaUm[question.id]));
+    }
     controls.set(question.id, select);
   }
-  const commentLabel = textElement("label", "Comentários sobre o vídeo e os scripts");
+  const commentLabel = textElement("label", "Comentários da avaliação manual do vídeo e dos scripts");
   const comments = document.createElement("textarea");
   comments.rows = 4;
   comments.maxLength = 3000;
@@ -245,7 +250,7 @@ function reviewForm(questions, review, save) {
   concept.maxLength = 40;
   concept.value = review?.concept ?? "";
   conceptLabel.append(concept);
-  const button = textElement("button", "Salvar correção");
+  const button = textElement("button", "Salvar correção e liberar devolutiva");
   const feedback = textElement("p", "");
   feedback.setAttribute("role", "status");
   form.prepend(commentLabel);
