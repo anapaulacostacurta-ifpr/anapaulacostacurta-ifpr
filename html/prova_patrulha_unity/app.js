@@ -2,6 +2,7 @@ import { firebaseConfig } from "./firebase-config.js";
 
 const el = id => document.getElementById(id);
 const answerIds = ["colliders", "reset", "resume"];
+const answerField = id => el(id === "reset" ? "answer-reset" : id);
 const checkboxes = [...document.querySelectorAll("fieldset input")];
 const panels = [...document.querySelectorAll("[data-panel]")];
 const status = message => { el("status").textContent = message; };
@@ -25,7 +26,7 @@ document.querySelectorAll("[data-step]").forEach(button => {
 });
 
 for (const id of answerIds) {
-  const field = el(id);
+  const field = answerField(id);
   for (const event of ["copy", "cut", "paste", "drop"]) {
     field.addEventListener(event, e => {
       e.preventDefault();
@@ -151,11 +152,11 @@ async function start() {
     if (!readyUser || busy) return;
     const current = generation;
     const user = readyUser;
-    const answers = Object.fromEntries(answerIds.map(id => [id, el(id).value.trim()]));
+    const answers = Object.fromEntries(answerIds.map(id => [id, answerField(id).value.trim()]));
     const missing = answerIds.find(id => !answers[id]);
     if (missing) {
       showStep(missing === "colliders" ? 0 : 1);
-      el(missing).focus();
+      answerField(missing).focus();
       status("Preencha os três campos de resposta para enviar.");
       return;
     }
